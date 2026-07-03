@@ -1,0 +1,31 @@
+- exp_name: "Canonical_B5_SequentialCompletion_MV_FlowEdit_FLUX"
+  dataset_yaml: mv_edits_bear.yaml
+  model_type: "FLUX"
+  sampler_type: "FlowEditFLUX"
+  T_steps: 28
+  n_avg: 1
+  src_guidance_scale: 1.5
+  tar_guidance_scale: 5.5
+  n_min: 0
+  n_max: 24
+  seed: 10
+  mv_enabled: true
+  mv_view_batch_size: 1
+  mv_vggt_image_size: 518
+  mv_cycle_threshold: 2.0
+  mv_depth_relative_tolerance: 0.08
+  # B5 (plan §3e): sequential warp conditional completion. Stage 1 = early-consensus
+  # (reused). Stage 2 = each stubborn view regenerated ALONE under a RePaint hard
+  # condition = completed lions warped in by source geometry (edit-invariant per B2),
+  # free elsewhere under the A0-effective per-view lion prompt; seams via soft mask.
+  mv_completion:
+    mask_lo: 0.05        # coverage below this -> free (soft mask 0)
+    mask_hi: 0.35        # coverage above this -> fully pinned (soft mask 1)
+    bear_prompt: "a photo of a bear statue"
+    lion_prompt: "a photo of a lion statue"
+  # per-view lion prompts (A0-effective side-profile / face / top-down mane variants).
+  mv_view_prompts:
+    0: "A photograph of a stone lion statue in a park, full side profile, the thick mane around the head and neck clearly visible."
+    3: "A photograph of a stone lion statue in a park, three-quarter front view of the face, the full mane framing the face and neck."
+    6: "A photograph of a stone lion statue in a park, seen from a high angle from above, the thick mane visible around the head and shoulders."
+    8: "A photograph of a stone lion statue in a park, full side profile, the thick mane around the head and neck clearly visible."

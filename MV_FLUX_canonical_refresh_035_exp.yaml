@@ -1,0 +1,37 @@
+- exp_name: "Canonical_Refresh_035_MV_FlowEdit_FLUX"
+  dataset_yaml: mv_edits_bear.yaml
+  model_type: "FLUX"
+  sampler_type: "FlowEditFLUX"
+  T_steps: 28
+  n_avg: 1
+  src_guidance_scale: 1.5
+  tar_guidance_scale: 5.5
+  n_min: 0
+  n_max: 24
+  seed: 10
+  mv_enabled: true
+  mv_edges: all
+  mv_view_batch_size: 1
+  mv_vggt_image_size: 518
+  mv_cycle_threshold: 2.0
+  mv_depth_relative_tolerance: 0.08
+  mv_semantic_coupling: none
+  # B0 well-posed multi-chart: overlapping charts over-parametrize each overlap pixel
+  # (K-1 redundant DOF), so eps=1e-4 leaves a near-null-space that makes the solve
+  # ill-posed (metrics oscillate with pcg_iters). eps=1e-2 gives the redundant DOF a
+  # proper minimal-norm tie-break -> well-conditioned, converges to tol, unique/stable
+  # solution. Single-chart (Stage A) has no overlap and keeps eps=1e-4.
+  mv_canonical:
+    enabled: true
+    charts: auto
+    max_charts: 4
+    min_coverage: 0.85
+    min_link: 0.05
+    alpha_schedule: [0.8, 0.8, 0.6, 0.0]
+    radius_schedule: [0.25]
+    eps: 1.0e-2
+    pcg_iters: 100
+    pcg_tol: 1.0e-5
+    geometry_refresh_at: [0.35]
+    refresh_confidence_drop: 0.3
+    refresh_coverage_ratio: 0.8

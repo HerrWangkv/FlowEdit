@@ -1,0 +1,37 @@
+- exp_name: "Canonical_StageC_BestOfK_MV_FlowEdit_FLUX"
+  dataset_yaml: mv_edits_bear.yaml
+  model_type: "FLUX"
+  sampler_type: "FlowEditFLUX"
+  T_steps: 28
+  n_avg: 1
+  src_guidance_scale: 1.5
+  tar_guidance_scale: 5.5
+  n_min: 0
+  n_max: 24
+  seed: 10
+  mv_enabled: true
+  mv_edges: all
+  mv_view_batch_size: 1
+  mv_vggt_image_size: 518
+  mv_cycle_threshold: 2.0
+  mv_depth_relative_tolerance: 0.08
+  mv_semantic_coupling: none
+  # Stage C best-of-K (plan §4), stacked on the B2 temporal-reversal schedule (no
+  # refresh — B2 showed refresh is geometrically inert). alpha=0 until the commitment
+  # point (0.3), K=4 independent-seed trajectories run there, best (by mean per-view
+  # CLIP-Dir + lambda*FG-Mode) is committed, then consensus over [0.3,0.6].
+  mv_canonical:
+    enabled: true
+    charts: auto
+    max_charts: 4
+    min_coverage: 0.85
+    min_link: 0.05
+    alpha_schedule: [0.0, 0.0, 0.0, 0.0, 0.8, 0.8, 0.6, 0.4, 0.2, 0.1, 0.0]
+    radius_schedule: [0.25]
+    eps: 1.0e-2
+    pcg_iters: 100
+    pcg_tol: 1.0e-5
+  mv_bestofk:
+    K: 4
+    commit: 0.3
+    lambda: 1.0

@@ -1,0 +1,31 @@
+# Datasets and generated experiment artifacts
+mv_data/
+outputs/
+
+# Local dependency/vendor directories
+.romadeps/
+
+# Research harness runtime artifacts (keep tasks, docs, and memory tracked)
+.pipeline/*.log
+.pipeline/.session-context.md
+.pipeline/roma_cache/
+.pipeline/warp_audit/
+
+# Local agent/runtime state
+.claude/scheduled_tasks.lock
+
+# Python caches and environments
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+.venv/
+venv/
+
+# Editor and OS metadata
+.idea/
+.vscode/
+.DS_Store

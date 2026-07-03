@@ -1,0 +1,44 @@
+- exp_name: "Canonical_A0_ViewPrompt_MV_FlowEdit_FLUX"
+  dataset_yaml: mv_edits_bear.yaml
+  model_type: "FLUX"
+  sampler_type: "FlowEditFLUX"
+  T_steps: 28
+  n_avg: 1
+  src_guidance_scale: 1.5
+  tar_guidance_scale: 5.5
+  n_min: 0
+  n_max: 24
+  seed: 10
+  mv_enabled: true
+  mv_edges: all
+  mv_view_batch_size: 1
+  mv_vggt_image_size: 518
+  mv_cycle_threshold: 2.0
+  mv_depth_relative_tolerance: 0.08
+  mv_semantic_coupling: none
+  # A0 (plan §3e): view-aware prompt probe stacked on the B2.1 winner (early-consensus),
+  # everything else zero-changed. GENERATION-side prompt only; evaluation still uses the
+  # global src/tar prompt (comparability preserved). The stubborn views {0,3,6,8} are the
+  # extreme side/rear/top angles where lion-vs-bear is locally under-determined; each gets
+  # a view-limited lion prompt naming the mane at that orientation (read from the source
+  # frames: 0 = left side profile, 3 = front-left 3/4 face, 6 = high top-down front,
+  # 8 = right side profile). Views 1,2,4,5,7 keep the shared target prompt.
+  mv_view_prompts:
+    0: "A photograph of a stone lion statue in a park, full side profile, the thick mane around the head and neck clearly visible."
+    3: "A photograph of a stone lion statue in a park, three-quarter front view of the face, the full mane framing the face and neck."
+    6: "A photograph of a stone lion statue in a park, seen from a high angle from above, the thick mane visible around the head and shoulders."
+    8: "A photograph of a stone lion statue in a park, full side profile, the thick mane around the head and neck clearly visible."
+  mv_canonical:
+    enabled: true
+    charts: auto
+    max_charts: 4
+    min_coverage: 0.85
+    min_link: 0.05
+    alpha_schedule: [0.0, 0.4, 0.8, 0.6, 0.2, 0.0]
+    radius_schedule: [0.25]
+    eps: 1.0e-2
+    pcg_iters: 100
+    pcg_tol: 1.0e-5
+    geometry_refresh_at: [0.15]
+    refresh_confidence_drop: 0.3
+    refresh_coverage_ratio: 0.8

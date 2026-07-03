@@ -1,0 +1,28 @@
+- exp_name: "Canonical_State_Consensus_Strong_MV_FlowEdit_FLUX"
+  dataset_yaml: mv_edits_bear.yaml
+  model_type: "FLUX"
+  sampler_type: "FlowEditFLUX"
+  T_steps: 28
+  n_avg: 1
+  src_guidance_scale: 1.5
+  tar_guidance_scale: 5.5
+  n_min: 0
+  n_max: 24
+  seed: 10
+  mv_enabled: true
+  mv_edges: all
+  mv_view_batch_size: 1
+  mv_vggt_image_size: 518
+  mv_cycle_threshold: 2.0
+  mv_depth_relative_tolerance: 0.08
+  mv_semantic_coupling: none
+  # Stronger consensus ablation: alpha is the only surviving knob, so this maps the
+  # consistency<->edit-release Pareto point against the default schedule.
+  mv_canonical:
+    enabled: true
+    view: auto
+    alpha_schedule: [0.8, 0.8, 0.6, 0.0]
+    radius_schedule: [0.25]
+    eps: 1.0e-4
+    pcg_iters: 40
+    pcg_tol: 1.0e-5

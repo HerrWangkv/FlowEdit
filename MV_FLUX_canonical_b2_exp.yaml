@@ -1,0 +1,37 @@
+- exp_name: "Canonical_B2_TemporalReversal_MV_FlowEdit_FLUX"
+  dataset_yaml: mv_edits_bear.yaml
+  model_type: "FLUX"
+  sampler_type: "FlowEditFLUX"
+  T_steps: 28
+  n_avg: 1
+  src_guidance_scale: 1.5
+  tar_guidance_scale: 5.5
+  n_min: 0
+  n_max: 24
+  seed: 10
+  mv_enabled: true
+  mv_edges: all
+  mv_view_batch_size: 1
+  mv_vggt_image_size: 518
+  mv_cycle_threshold: 2.0
+  mv_depth_relative_tolerance: 0.08
+  mv_semantic_coupling: none
+  # B2 temporal reversal (plan §3b): escape first, consensus later. alpha=0 until
+  # progress ~= t_escape=0.2 (views freely enter the target basin), refresh geometry
+  # at t_escape (should now be lion-like), then strong consensus over [0.2,0.6] merges
+  # the target modes. Pure schedule change over the WP well-posed solver (eps=1e-2,
+  # lumped preconditioner) reusing all of B1's refresh machinery.
+  mv_canonical:
+    enabled: true
+    charts: auto
+    max_charts: 4
+    min_coverage: 0.85
+    min_link: 0.05
+    alpha_schedule: [0.0, 0.0, 0.8, 0.6, 0.2, 0.0]
+    radius_schedule: [0.25]
+    eps: 1.0e-2
+    pcg_iters: 100
+    pcg_tol: 1.0e-5
+    geometry_refresh_at: [0.2]
+    refresh_confidence_drop: 0.3
+    refresh_coverage_ratio: 0.8

@@ -1,0 +1,32 @@
+- exp_name: "Canonical_Multi_Chart_MV_FlowEdit_FLUX"
+  dataset_yaml: mv_edits_bear.yaml
+  model_type: "FLUX"
+  sampler_type: "FlowEditFLUX"
+  T_steps: 28
+  n_avg: 1
+  src_guidance_scale: 1.5
+  tar_guidance_scale: 5.5
+  n_min: 0
+  n_max: 24
+  seed: 10
+  mv_enabled: true
+  mv_edges: all
+  mv_view_batch_size: 1
+  mv_vggt_image_size: 518
+  mv_cycle_threshold: 2.0
+  mv_depth_relative_tolerance: 0.08
+  mv_semantic_coupling: none
+  # Multi-chart canonical consensus (Stage A', plan §2b): a partition-of-unity blend
+  # of several charts, jointly solved so charts stay coupled through overlap. Based on
+  # the strong single-chart schedule (alpha 0.8->0, Edit-Ph already under threshold).
+  mv_canonical:
+    enabled: true
+    charts: auto
+    max_charts: 4
+    min_coverage: 0.85
+    min_link: 0.05
+    alpha_schedule: [0.8, 0.8, 0.6, 0.0]
+    radius_schedule: [0.25]
+    eps: 1.0e-4
+    pcg_iters: 40
+    pcg_tol: 1.0e-5

@@ -1,0 +1,28 @@
+- exp_name: "Annealed_MV_FlowEdit_VGGT_CausalNorm_FLUX"
+  dataset_yaml: mv_edits_bear.yaml
+  model_type: "FLUX"
+  sampler_type: "FlowEditFLUX"
+  T_steps: 28
+  n_avg: 1
+  src_guidance_scale: 1.5
+  tar_guidance_scale: 5.5
+  n_min: 0
+  n_max: 24
+  seed: 10
+  mv_enabled: true
+  mv_edges: all
+  mv_projection_mode: causal
+  mv_causal_order: [0, 1, 2, 3, 4, 5, 6, 7, 8]
+  # Consensus ratios eta=[0.75,0.50,0.25,0], converted by gamma=eta/(1-eta).
+  mv_gamma_schedule: [3.0, 1.0, 0.3333333333, 0.0]
+  mv_alpha_schedule: [1.0, 0.7, 0.3, 0.0]
+  # One full-confidence parent is sufficient to reach the scheduled gamma.
+  mv_causal_confidence_tau: 1.0
+  mv_view_batch_size: 1
+  mv_vggt_image_size: 518
+  mv_vggt_checkpoint: /models/vggt/model.pt
+  mv_cycle_threshold: 2.0
+  mv_depth_relative_tolerance: 0.08
+  mv_lowfreq_residual: true
+  mv_lowfreq_radius: 0.25
+  mv_semantic_coupling: none

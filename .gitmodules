@@ -1,0 +1,3 @@
+[submodule "baselines/RL3DEdit"]
+	path = baselines/RL3DEdit
+	url = https://github.com/AMAP-ML/RL3DEdit.git

@@ -1,0 +1,60 @@
+- exp_name: "Semantic_Gated_Annealed_MV_FlowEdit_TemporalMode_FLUX"
+  dataset_yaml: mv_edits_bear.yaml
+  model_type: "FLUX"
+  sampler_type: "FlowEditFLUX"
+  T_steps: 28
+  n_avg: 4
+  src_guidance_scale: 1.5
+  tar_guidance_scale: 5.5
+  n_min: 0
+  n_max: 24
+  seed: 10
+  mv_enabled: true
+  mv_edges: all
+  mv_projection_mode: symmetric
+  mv_pcg_iters: 20
+  mv_pcg_tol: 1.0e-5
+  mv_view_batch_size: 1
+  mv_vggt_image_size: 518
+  mv_vggt_checkpoint: /models/vggt/model.pt
+  mv_cycle_threshold: 2.0
+  mv_depth_relative_tolerance: 0.08
+  mv_wls:
+    enabled: true
+    solver: pcg
+    normalize_target_degree: true
+    normalization_eps: 1.0e-6
+  mv_semantic_gate:
+    enabled: true
+    temperature: 0.2
+    temperature_mode: quantile
+    temperature_quantile: 0.5
+    temperature_min: 0.001
+    lowpass_radius: 0.25
+    min_gate: 0.0
+    rejection_threshold: 0.5
+  mv_edit_mask:
+    enabled: true
+    quantile_low: 0.5
+    quantile_high: 0.9
+    lambda_edit: 0.25
+  mv_schedule:
+    mode: manual
+    gamma: [0.0, 3.0, 10.0, 6.0, 1.0, 0.0]
+    alpha: [0.0, 0.4, 0.8, 0.6, 0.2, 0.0]
+  mv_lowfreq_residual:
+    enabled: true
+    radius: 0.25
+  mv_semantic_selection:
+    enabled: true
+  mv_candidate_selection:
+    enabled: true
+    method: temporal_prototype
+    max_candidates: 4
+    pairwise_weight: 1.0
+    edit_strength_floor: 1.0
+    temporal_weight: 1.0
+    prototype_momentum: 0.8
+    disable_after_progress: 0.6
+    prompt_weight: 0.0
+  mv_semantic_coupling: none

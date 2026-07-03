@@ -1,0 +1,45 @@
+- exp_name: "Canonical_B3_PostEscapeAnchorKV_MV_FlowEdit_FLUX"
+  dataset_yaml: mv_edits_bear.yaml
+  model_type: "FLUX"
+  sampler_type: "FlowEditFLUX"
+  T_steps: 28
+  n_avg: 1
+  src_guidance_scale: 1.5
+  tar_guidance_scale: 5.5
+  n_min: 0
+  n_max: 24
+  seed: 10
+  mv_enabled: true
+  mv_edges: all
+  mv_view_batch_size: 1
+  mv_vggt_image_size: 518
+  mv_cycle_threshold: 2.0
+  mv_depth_relative_tolerance: 0.08
+  # B3 (plan §3c): post-escape Anchor K/V stacked on the B2.1 winner (early-consensus).
+  # Anchor K/V was rejected earlier ONLY under the early-consensus-from-t=0 regime,
+  # where it broadcast the SOURCE (bear) basin. Here it is re-tested in the post-escape
+  # regime: it activates only after t_escape (beta=0 until progress ~0.15), so it
+  # broadcasts the chosen view's TARGET (lion) identity. Target = the per-view mode
+  # split at view granularity (Stage C's diagnosed, unaddressed bottleneck).
+  mv_semantic_coupling: anchor_kv
+  mv_anchor_kv_view: 1                     # escape-diagnostic winner (highest per-view CLIP-Dir at t_escape=0.15)
+  mv_anchor_kv_layers: [4, 14]
+  # beta gated to the post-escape merge window: 0 until ~t_escape, ramp to peak 0.4
+  # (progress 0.375-0.5), annealed to 0 by progress 0.75 (before 0.8). 9 knots over [0,1].
+  mv_anchor_kv_beta_schedule: [0.0, 0.0, 0.2, 0.4, 0.4, 0.2, 0.0, 0.0, 0.0]
+  mv_target_guidance_schedule: [5.5, 5.5]  # hold target guidance constant (isolate Anchor K/V as the only change vs early-consensus)
+  # --- identical to MV_FLUX_canonical_b21_earlyconsensus_exp.yaml below ---
+  mv_canonical:
+    enabled: true
+    charts: auto
+    max_charts: 4
+    min_coverage: 0.85
+    min_link: 0.05
+    alpha_schedule: [0.0, 0.4, 0.8, 0.6, 0.2, 0.0]
+    radius_schedule: [0.25]
+    eps: 1.0e-2
+    pcg_iters: 100
+    pcg_tol: 1.0e-5
+    geometry_refresh_at: [0.15]
+    refresh_confidence_drop: 0.3
+    refresh_coverage_ratio: 0.8

@@ -1,0 +1,6 @@
+{
+  "topic": "基于 FlowEdit 与 VGGT 几何约束的训练自由多视角一致图像编辑",
+  "goal": "",
+  "currentStage": "experiment",
+  "successThreshold": "需要在此填写成功标准"
+}

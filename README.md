@@ -25,6 +25,66 @@ Run editing with Stable Diffusion 3: `python run_script.py --exp_yaml SD3_exp.ya
 
 Run editing with Flux: `python run_script.py --exp_yaml FLUX_exp.yaml`
 
+### Annealed multi-view FlowEdit
+
+Multi-view experiments use `input_imgs` instead of `input_img` in the dataset YAML. The views are encoded and edited as one logical batch, while `mv_view_batch_size` bounds GPU memory during VAE and transformer evaluation. VGGT jointly predicts source-view depth, cameras, and confidence before the diffusion model is loaded. Three-dimensional projective warps, depth occlusion tests, and forward--backward cycle checks then define the matrix-free WLS constraints. No optical flow or ground-truth camera data is used.
+
+The included bear-to-stone-lion example uses the nine RL3DEdit source views:
+
+```bash
+python run_script.py --exp_yaml MV_FLUX_exp.yaml
+```
+
+The main experiment options are:
+
+```yaml
+mv_enabled: true
+mv_edges: all                      # adjacent or all; all is the VGGT default
+mv_gamma_schedule: [20, 10, 3, 0]
+mv_alpha_schedule: [1, 0.7, 0.3, 0]
+mv_pcg_iters: 20
+mv_pcg_tol: 1.0e-5
+mv_view_batch_size: 1
+mv_vggt_image_size: 518
+mv_cycle_threshold: 2.0
+mv_depth_relative_tolerance: 0.08
+mv_lowfreq_residual: true
+mv_lowfreq_radius: 0.25            # normalized to per-axis Nyquist
+```
+
+Schedules are equally spaced knots over early-to-late active direct-FlowEdit progress. Optional CLI overrides are `--mv-gamma-schedule`, `--mv-alpha-schedule`, `--mv-lowfreq-residual`, `--mv-lowfreq-radius`, and `--mv-lowfreq-radius-schedule`. Set `gamma=0`, `alpha=0`, or disable `mv_enabled` to recover the unprojected FlowEdit field.
+
+#### Experimental FLUX Anchor K/V
+
+`MV_FLUX_anchor_exp.yaml` enables target-only anchor K/V sharing on FLUX double blocks. It automatically chooses a VGGT camera-medoid/high-visibility anchor, captures its target image K/V first, and blends anchor attention into the other target views while leaving source velocities, text-token outputs, and VGGT-WLS unchanged. It requires `mv_view_batch_size: 1`.
+
+```yaml
+mv_semantic_coupling: anchor_kv
+mv_anchor_view: auto
+mv_anchor_kv_layers: [4, 14]
+mv_anchor_kv_max_tokens: 512
+mv_anchor_kv_beta_schedule: [0.30, 0.25, 0.10, 0.0]
+mv_target_guidance_schedule: [6.5, 6.5, 5.5, 5.5]
+```
+
+On the bear-to-lion example this improved foreground CLIP mode consistency from `0.8472` to `0.8592`, but reduced CLIP-Dir from `0.0223` to `0.0044`; it therefore remains an explicit experimental option rather than the default.
+
+#### Experimental causal projection
+
+`MV_FLUX_causal_exp.yaml` replaces symmetric WLS with a frozen-parent directed solve. With order `[0,1,...,8]`, view 0 is never modified, view 1 reads only view 0, and each later view reads all previously finalized views. There is no adjoint and no backward influence on parents.
+
+```yaml
+mv_projection_mode: causal
+mv_causal_order: [0, 1, 2, 3, 4, 5, 6, 7, 8]
+```
+
+`MV_FLUX_causal_norm_exp.yaml` enables confidence-normalized causal aggregation with
+`mv_causal_confidence_tau: 1.0`. Its gamma knots `[3,1,0.333,0]` correspond at full
+reliability to consensus fractions `[0.75,0.50,0.25,0]`, preventing later views from
+receiving stronger coupling solely because they have more finalized parents.
+
+On bear-to-lion it improved CLIP-Dir from `0.0223` to `0.0733` and global Ph-Loss from `0.1512` to `0.1460`, but reduced foreground ModeCons from `0.8472` to `0.7922` and increased Edit-Ph from `0.0861` to `0.0978`.
+
 ## Usage - your own examples
 
 * Upload images to `example_images` folder. 

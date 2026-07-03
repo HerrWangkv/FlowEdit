@@ -1,0 +1,29 @@
+- exp_name: "Annealed_MV_FlowEdit_VGGT_AnchorKV_Strong_FLUX"
+  dataset_yaml: mv_edits_bear.yaml
+  model_type: "FLUX"
+  sampler_type: "FlowEditFLUX"
+  T_steps: 28
+  n_avg: 1
+  src_guidance_scale: 1.5
+  tar_guidance_scale: 5.5
+  n_min: 0
+  n_max: 24
+  seed: 10
+  mv_enabled: true
+  mv_edges: all
+  mv_gamma_schedule: [20.0, 10.0, 3.0, 0.0]
+  mv_alpha_schedule: [1.0, 0.7, 0.3, 0.0]
+  mv_pcg_iters: 20
+  mv_pcg_tol: 1.0e-5
+  mv_view_batch_size: 1
+  mv_vggt_image_size: 518
+  mv_cycle_threshold: 2.0
+  mv_depth_relative_tolerance: 0.08
+  mv_lowfreq_residual: true
+  mv_lowfreq_radius: 0.25
+  mv_semantic_coupling: anchor_kv
+  mv_anchor_view: auto
+  mv_anchor_kv_layers: [4, 14]
+  mv_anchor_kv_max_tokens: 512
+  mv_anchor_kv_beta_schedule: [0.45, 0.40, 0.20, 0.0]
+  mv_target_guidance_schedule: [7.5, 7.0, 6.0, 5.5]

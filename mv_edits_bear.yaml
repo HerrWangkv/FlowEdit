@@ -1,0 +1,16 @@
+- name: bear_9view
+  input_imgs:
+    - mv_data/in2n/bear/images/frame_00003.jpg
+    - mv_data/in2n/bear/images/frame_00004.jpg
+    - mv_data/in2n/bear/images/frame_00007.jpg
+    - mv_data/in2n/bear/images/frame_00009.jpg
+    - mv_data/in2n/bear/images/frame_00014.jpg
+    - mv_data/in2n/bear/images/frame_00016.jpg
+    - mv_data/in2n/bear/images/frame_00019.jpg
+    - mv_data/in2n/bear/images/frame_00021.jpg
+    - mv_data/in2n/bear/images/frame_00024.jpg
+  source_prompt: A photograph of a stone bear statue in a park.
+  target_prompts:
+    - A photograph of a stone lion statue in a park.
+  target_codes:
+    - stone_lion

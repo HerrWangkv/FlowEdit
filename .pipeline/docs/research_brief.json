@@ -2,5 +2,5 @@
   "topic": "基于 FlowEdit 与 VGGT 几何约束的训练自由多视角一致图像编辑",
   "goal": "",
   "currentStage": "experiment",
-  "successThreshold": "需要在此填写成功标准"
+  "successThreshold": "G2: native-resolution 9/9 target edits; DINO-Inst >= 0.845; camera error within source-calibrated GT band; object pose drift below G1 and unguided full-resolution baselines; no hard warp or model training."
 }

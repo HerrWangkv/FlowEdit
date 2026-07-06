@@ -1,0 +1,21 @@
+# Grid + DTCWPT phase-lock state filter (plan §3n).
+# Single-image FlowEdit over the borderless 3x3 bear grid. At each step the edit state's
+# coarse structure PHASE is frozen to the source latent per local oriented DTCWT subband
+# (locks per-cell position + orientation + the 3x3 layout); magnitude follows the edit and
+# the finest octave (freq above cutoff) stays free for new detail (mane texture).
+# cutoff=0.5 -> lock LL + levels below 0.5, free only the finest octave [0.5,1.0].
+- exp_name: "Grid_WaveLock_P1_FLUX"
+  dataset_yaml: G0_grid_bear.yaml
+  model_type: "FLUX"
+  sampler_type: "FlowEditFLUX"
+  T_steps: 28
+  n_avg: 1
+  src_guidance_scale: 1.5
+  tar_guidance_scale: 5.5
+  n_min: 0
+  n_max: 24
+  seed: 10
+  wavelet_phase_lock:
+    enabled: true
+    cutoff: 0.5
+    J: 4

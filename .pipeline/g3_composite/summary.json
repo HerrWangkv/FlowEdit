@@ -1,0 +1,132 @@
+{
+  "resolution": [
+    992,
+    736
+  ],
+  "reward_size": [
+    728,
+    980
+  ],
+  "mask_area_fraction": [
+    0.9982,
+    0.9997,
+    0.9969,
+    0.9998,
+    0.9727,
+    0.9804,
+    0.9749,
+    0.9731,
+    0.9806
+  ],
+  "config": {
+    "dataset_yaml": "mv_edits_bear.yaml",
+    "seed": 10,
+    "T_steps": 28,
+    "tar_guidance_scale": 5.5,
+    "g1_image_path": ".pipeline/g1_seed10_edit.png",
+    "edit_threshold": 0.08,
+    "edit_dilation": 15,
+    "strengths": [
+      0.35,
+      0.55
+    ]
+  },
+  "runtime_sec": {
+    "harmonized_0.35": 19.1,
+    "harmonized_0.55": 41.5
+  },
+  "source_lion_sanity": {
+    "count": 1,
+    "flags": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      true,
+      false,
+      false,
+      false
+    ]
+  },
+  "source": {
+    "rotation_rad": 0.05617675557732582,
+    "distance_rel": 0.07693600654602051,
+    "spatial": 1.0,
+    "lion": 1,
+    "lion_flags": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      true,
+      false,
+      false,
+      false
+    ],
+    "epipolar_diag": 0.8029665537178516,
+    "dino_inst": 0.887,
+    "g1_anchor_dino": 0.7709
+  },
+  "composite": {
+    "rotation_rad": 1.0590324401855469,
+    "distance_rel": 0.8656938672065735,
+    "spatial": 0.5179246664047241,
+    "lion": 9,
+    "lion_flags": [
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true
+    ],
+    "epipolar_diag": 0.8006057925522327,
+    "dino_inst": 0.9098,
+    "g1_anchor_dino": 0.9995
+  },
+  "harmonized_0.35": {
+    "rotation_rad": 1.1018259525299072,
+    "distance_rel": 0.8723000288009644,
+    "spatial": 0.49217310547828674,
+    "lion": 9,
+    "lion_flags": [
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true
+    ],
+    "epipolar_diag": 0.7895411737263203,
+    "dino_inst": 0.909,
+    "g1_anchor_dino": 0.9727
+  },
+  "harmonized_0.55": {
+    "rotation_rad": 0.7823123931884766,
+    "distance_rel": 0.4593867361545563,
+    "spatial": 0.44444942474365234,
+    "lion": 9,
+    "lion_flags": [
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true
+    ],
+    "epipolar_diag": 0.7600958198308945,
+    "dino_inst": 0.8852,
+    "g1_anchor_dino": 0.8966
+  }
+}

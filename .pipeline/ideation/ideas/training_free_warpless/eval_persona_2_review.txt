@@ -1,0 +1,11 @@
+# Multi-View Editing Domain Expert Review
+
+| Idea | Clarity | Novelty | Validity | Feasibility | Significance |
+|---|---:|---:|---:|---:|---:|
+| I3 | 7 | 8 | 5 | 5 | 8 |
+| I4 | 8 | 5 | 7 | 6 | 8 |
+| I5 | 8 | 4 | 6 | 4 | 7 |
+
+I3 directly targets the observed failure—different lion identities—without forcing source correspondences onto target geometry. It needs a target-aware anti-collapse reward. I4 is compelling as a search strategy because the existing deterministic trajectory repeatedly commits stubborn views to bears, but must select complete view sets late enough for identity metrics to be meaningful. I5 should be retained as a fallback systems direction, not the core novelty.
+
+Recommendation: combine I3 as the representation with a small I4 search procedure; defer I5.

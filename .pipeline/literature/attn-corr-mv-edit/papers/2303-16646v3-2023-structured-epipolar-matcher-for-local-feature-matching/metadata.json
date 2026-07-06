@@ -1,0 +1,21 @@
+{
+  "source": "arxiv",
+  "title": "Structured Epipolar Matcher for Local Feature Matching",
+  "authors": [
+    "Jiahao Chang",
+    "Jiahuan Yu",
+    "Tianzhu Zhang"
+  ],
+  "abstract": "Local feature matching is challenging due to textureless and repetitive patterns. Existing methods focus on using appearance features and global interaction and matching, while the importance of geometry priors in local feature matching has not been fully exploited. Different from these methods, in this paper, we delve into the importance of geometry prior and propose Structured Epipolar Matcher (SEM) for local feature matching, which can leverage the geometric information in an iterative matching way. The proposed model enjoys several merits. First, our proposed Structured Feature Extractor can model the relative positional relationship between pixels and high-confidence anchor points. Second, our proposed Epipolar Attention and Matching can filter out irrelevant areas by utilizing the epipolar constraint. Extensive experimental results on five standard benchmarks demonstrate the superior performance of our SEM compared to state-of-the-art methods. Project page: https://sem2023.github.io.",
+  "year": 2023,
+  "published": "2023-03-29T12:57:27Z",
+  "landing_page": "https://arxiv.org/abs/2303.16646v3",
+  "pdf_url": "https://arxiv.org/pdf/2303.16646v3.pdf",
+  "doi": null,
+  "arxiv_id": "2303.16646v3",
+  "venue": "arXiv",
+  "rank": 5,
+  "paper_slug": "2303-16646v3-2023-structured-epipolar-matcher-for-local-feature-matching",
+  "local_pdf_path": "/storage_local/kwang/repos/mv-flowedit/.pipeline/literature/attn-corr-mv-edit/papers/2303-16646v3-2023-structured-epipolar-matcher-for-local-feature-matching/paper.pdf",
+  "pdf_status": "downloaded"
+}

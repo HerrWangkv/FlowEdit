@@ -1,0 +1,33 @@
+{
+  "source": "arxiv",
+  "title": "ViewBridge:Revisiting Cross-View Localization from Image Matching",
+  "authors": [
+    "Panwang Xia",
+    "Qiong Wu",
+    "Lei Yu",
+    "Yi Liu",
+    "Mingtao Xiong",
+    "Xudong Lu",
+    "Yi Liu",
+    "Haoyu Guo",
+    "Yongxiang Yao",
+    "Junjian Zhang",
+    "Xiangyuan Cai",
+    "Hongwei Hu",
+    "Zhi Zheng",
+    "Yongjun Zhang",
+    "Yi Wan"
+  ],
+  "abstract": "Cross-view localization aims to estimate the 3-DoF pose of a ground-view image by aligning it with aerial or satellite imagery. Existing methods typically address this task through direct regression or feature alignment in a shared bird's-eye view (BEV) space. Although effective for coarse alignment, these methods fail to establish fine-grained and geometrically reliable correspondences under large viewpoint variations, thereby limiting both the accuracy and interpretability of localization results. Consequently, we revisit cross-view localization from the perspective of image matching and propose a unified framework that enhances both matching and localization. Specifically, we introduce a Surface Model that constrains BEV feature projection to physically valid regions for geometric consistency, and a SimRefiner that adaptively refines similarity distributions to enhance match reliability. To further support research in this area, we present CVFM, the first benchmark with 32,509 cross-view image pairs annotated with pixel-level correspondences. Extensive experiments demonstrate that our approach achieves geometry-consistent and fine-grained correspondences across extreme viewpoints and further improves the accuracy and stability of cross-view localization.",
+  "year": 2025,
+  "published": "2025-08-14T14:57:31Z",
+  "landing_page": "https://arxiv.org/abs/2508.10716v2",
+  "pdf_url": "https://arxiv.org/pdf/2508.10716v2.pdf",
+  "doi": null,
+  "arxiv_id": "2508.10716v2",
+  "venue": "arXiv",
+  "rank": 7,
+  "paper_slug": "2508-10716v2-2025-viewbridge-revisiting-cross-view-localization-from-image-match",
+  "local_pdf_path": "/storage_local/kwang/repos/mv-flowedit/.pipeline/literature/attn-corr-mv-edit/papers/2508-10716v2-2025-viewbridge-revisiting-cross-view-localization-from-image-match/paper.pdf",
+  "pdf_status": "downloaded"
+}

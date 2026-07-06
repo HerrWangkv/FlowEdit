@@ -1,0 +1,24 @@
+
+==========
+== CUDA ==
+==========
+
+CUDA Version 12.1.1
+
+Container image Copyright (c) 2016-2023, NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+
+This container image and its contents are governed by the NVIDIA Deep Learning Container License.
+By pulling and using the container, you accept the terms and conditions of this license:
+https://developer.nvidia.com/ngc/nvidia-deep-learning-container-license
+
+A copy of this license is made available in this container at /NGC-DL-CONTAINER-LICENSE for your convenience.
+
+Loading pipeline components...:   0%|          | 0/7 [00:00<?, ?it/s]You set `add_prefix_space`. The tokenizer needs to be converted from the slow tokenizers
+Loading pipeline components...:  14%|█▍        | 1/7 [00:00<00:02,  2.09it/s]Loading pipeline components...:  29%|██▊       | 2/7 [00:27<01:20, 16.14s/it]Loading pipeline components...:  43%|████▎     | 3/7 [00:27<00:35,  8.82s/it]
+Loading checkpoint shards:   0%|          | 0/2 [00:00<?, ?it/s][A
+Loading checkpoint shards:  50%|█████     | 1/2 [00:07<00:07,  7.52s/it][A
+Loading checkpoint shards: 100%|██████████| 2/2 [00:14<00:00,  7.00s/it][ALoading checkpoint shards: 100%|██████████| 2/2 [00:14<00:00,  7.08s/it]
+Loading pipeline components...:  57%|█████▋    | 4/7 [00:41<00:32, 10.98s/it]Loading pipeline components...:  71%|███████▏  | 5/7 [00:43<00:15,  7.72s/it]Loading pipeline components...: 100%|██████████| 7/7 [00:45<00:00,  4.23s/it]Loading pipeline components...: 100%|██████████| 7/7 [00:45<00:00,  6.52s/it]
+Velocity high-pass: zeroing editing-velocity freqs <= 0.03 each step
+0it [00:00, ?it/s]5it [00:02,  2.27it/s]6it [00:03,  1.40it/s]7it [00:06,  1.06s/it]8it [00:08,  1.33s/it]9it [00:10,  1.54s/it]10it [00:12,  1.71s/it]11it [00:14,  1.83s/it]12it [00:16,  1.93s/it]13it [00:18,  2.00s/it]14it [00:21,  2.05s/it]15it [00:23,  2.09s/it]16it [00:25,  2.12s/it]17it [00:27,  2.15s/it]18it [00:29,  2.17s/it]19it [00:32,  2.19s/it]20it [00:34,  2.21s/it]21it [00:36,  2.22s/it]22it [00:38,  2.24s/it]23it [00:41,  2.25s/it]24it [00:43,  2.26s/it]25it [00:45,  2.27s/it]26it [00:48,  2.28s/it]27it [00:50,  2.29s/it]28it [00:52,  2.30s/it]28it [00:52,  1.88s/it]
+Done

@@ -1,0 +1,10 @@
+# G0 (plan §3j): grid joint-drift probe. Single-image FlowEdit over a 3x3 grid of the
+# same 9 bear frames (view 0-8, row-major), each cell 496x368 (W x H), grid 1488x1104.
+# P1 prompt names the grid so FLUX's global attention treats the 9 cells as one instance.
+- name: grid_bear_3x3
+  input_img: G0_grid_source/grid_bear_3x3.png
+  source_prompt: "a 3x3 grid of nine photographs of a stone bear statue in a park"
+  target_prompts:
+    - "a 3x3 grid of nine photographs of a stone lion statue in a park"
+  target_codes:
+    - grid_stone_lion

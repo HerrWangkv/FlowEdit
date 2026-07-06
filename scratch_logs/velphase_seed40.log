@@ -1,0 +1,61 @@
+
+==========
+== CUDA ==
+==========
+
+CUDA Version 12.1.1
+
+Container image Copyright (c) 2016-2023, NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+
+This container image and its contents are governed by the NVIDIA Deep Learning Container License.
+By pulling and using the container, you accept the terms and conditions of this license:
+https://developer.nvidia.com/ngc/nvidia-deep-learning-container-license
+
+A copy of this license is made available in this container at /NGC-DL-CONTAINER-LICENSE for your convenience.
+
+Loading pipeline components...:   0%|          | 0/7 [00:00<?, ?it/s]Loading pipeline components...:  14%|█▍        | 1/7 [00:10<01:05, 10.84s/it]You set `add_prefix_space`. The tokenizer needs to be converted from the slow tokenizers
+Loading pipeline components...:  43%|████▎     | 3/7 [00:11<00:11,  2.98s/it]Loading pipeline components...:  71%|███████▏  | 5/7 [00:12<00:03,  1.65s/it]Loading pipeline components...:  86%|████████▌ | 6/7 [00:12<00:01,  1.41s/it]
+Loading checkpoint shards:   0%|          | 0/2 [00:00<?, ?it/s][A
+Loading checkpoint shards:  50%|█████     | 1/2 [00:01<00:01,  1.53s/it][A
+Loading checkpoint shards: 100%|██████████| 2/2 [00:03<00:00,  1.58s/it][ALoading checkpoint shards: 100%|██████████| 2/2 [00:03<00:00,  1.57s/it]
+Loading pipeline components...: 100%|██████████| 7/7 [00:16<00:00,  1.92s/it]Loading pipeline components...: 100%|██████████| 7/7 [00:16<00:00,  2.30s/it]
+Running velphase diagnostic (seed=40, no filter) ...
+0it [00:00, ?it/s]  step i=4 progress=0.000 sigma=0.966 | lowest-band coh=0.099 phase=-0.00 | highest-band coh=0.026 phase=-3.14
+5it [00:03,  1.31it/s]  step i=5 progress=0.043 sigma=0.956 | lowest-band coh=0.152 phase=-0.00 | highest-band coh=0.034 phase=-3.14
+6it [00:06,  1.27s/it]7it [00:09,  1.69s/it]  step i=6 progress=0.087 sigma=0.945 | lowest-band coh=0.031 phase=-0.00 | highest-band coh=0.023 phase=+3.14
+  step i=7 progress=0.130 sigma=0.933 | lowest-band coh=0.067 phase=-3.14 | highest-band coh=0.051 phase=+3.14
+8it [00:12,  2.04s/it]  step i=8 progress=0.174 sigma=0.921 | lowest-band coh=0.028 phase=-3.14 | highest-band coh=0.044 phase=-3.14
+9it [00:15,  2.31s/it]  step i=9 progress=0.217 sigma=0.908 | lowest-band coh=0.216 phase=+0.00 | highest-band coh=0.044 phase=+3.14
+10it [00:19,  2.52s/it]  step i=10 progress=0.261 sigma=0.894 | lowest-band coh=0.352 phase=-0.00 | highest-band coh=0.053 phase=+3.14
+11it [00:22,  2.67s/it]  step i=11 progress=0.304 sigma=0.878 | lowest-band coh=0.378 phase=-0.00 | highest-band coh=0.037 phase=-3.14
+12it [00:25,  2.79s/it]  step i=12 progress=0.348 sigma=0.862 | lowest-band coh=0.504 phase=-0.00 | highest-band coh=0.019 phase=+3.14
+13it [00:28,  2.88s/it]  step i=13 progress=0.391 sigma=0.844 | lowest-band coh=0.509 phase=-0.00 | highest-band coh=0.020 phase=+3.14
+14it [00:31,  2.94s/it]  step i=14 progress=0.435 sigma=0.824 | lowest-band coh=0.553 phase=+0.00 | highest-band coh=0.030 phase=-3.14
+15it [00:34,  2.99s/it]  step i=15 progress=0.478 sigma=0.802 | lowest-band coh=0.543 phase=-0.00 | highest-band coh=0.044 phase=-3.14
+16it [00:37,  3.03s/it]  step i=16 progress=0.522 sigma=0.778 | lowest-band coh=0.579 phase=-0.00 | highest-band coh=0.048 phase=-3.14
+17it [00:40,  3.05s/it]  step i=17 progress=0.565 sigma=0.752 | lowest-band coh=0.497 phase=+0.00 | highest-band coh=0.046 phase=+3.14
+18it [00:43,  3.08s/it]  step i=18 progress=0.609 sigma=0.722 | lowest-band coh=0.512 phase=-0.00 | highest-band coh=0.019 phase=-3.14
+19it [00:46,  3.09s/it]  step i=19 progress=0.652 sigma=0.689 | lowest-band coh=0.494 phase=-0.00 | highest-band coh=0.034 phase=-3.14
+20it [00:50,  3.11s/it]  step i=20 progress=0.696 sigma=0.652 | lowest-band coh=0.475 phase=-0.00 | highest-band coh=0.047 phase=+3.14
+21it [00:53,  3.12s/it]  step i=21 progress=0.739 sigma=0.609 | lowest-band coh=0.476 phase=-0.00 | highest-band coh=0.043 phase=-3.14
+22it [00:56,  3.13s/it]  step i=22 progress=0.783 sigma=0.561 | lowest-band coh=0.433 phase=-0.00 | highest-band coh=0.039 phase=+3.14
+23it [00:59,  3.13s/it]  step i=23 progress=0.826 sigma=0.504 | lowest-band coh=0.427 phase=-0.00 | highest-band coh=0.032 phase=-3.14
+24it [01:02,  3.14s/it]  step i=24 progress=0.870 sigma=0.438 | lowest-band coh=0.413 phase=-0.00 | highest-band coh=0.050 phase=+3.14
+25it [01:05,  3.15s/it]  step i=25 progress=0.913 sigma=0.360 | lowest-band coh=0.388 phase=-0.00 | highest-band coh=0.049 phase=-3.14
+26it [01:09,  3.15s/it]  step i=26 progress=0.957 sigma=0.265 | lowest-band coh=0.360 phase=-0.00 | highest-band coh=0.057 phase=+3.14
+27it [01:12,  3.16s/it]  step i=27 progress=1.000 sigma=0.148 | lowest-band coh=0.345 phase=-0.00 | highest-band coh=0.070 phase=+3.14
+28it [01:15,  3.16s/it]28it [01:15,  2.69s/it]
+
+Per-band time-averaged summary (band = [lo,hi) Nyquist-normalized):
+            band    coh  phase(rad)  vel_E_frac
+     [0.00,0.02)  0.368      -0.262       0.451
+     [0.02,0.04)  0.538      -1.571       0.218
+     [0.04,0.06)  0.497      -3.142       0.202
+     [0.06,0.10)  0.282      +2.880       0.072
+     [0.10,0.16)  0.230      +1.047       0.036
+     [0.16,0.26)  0.169      +2.356       0.013
+     [0.26,0.42)  0.077      +1.833       0.005
+     [0.42,0.70)  0.040      +0.000       0.002
+     [0.70,1.60)  0.013      +1.440       0.001
+
+Saved -> .pipeline/velphase/ (velphase.json, velphase.npz, coherence.png, phase.png, vel_energy_frac.png, vel_energy_log.png)

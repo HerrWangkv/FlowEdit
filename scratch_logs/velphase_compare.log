@@ -1,0 +1,38 @@
+
+==========
+== CUDA ==
+==========
+
+CUDA Version 12.1.1
+
+Container image Copyright (c) 2016-2023, NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+
+This container image and its contents are governed by the NVIDIA Deep Learning Container License.
+By pulling and using the container, you accept the terms and conditions of this license:
+https://developer.nvidia.com/ngc/nvidia-deep-learning-container-license
+
+A copy of this license is made available in this container at /NGC-DL-CONTAINER-LICENSE for your convenience.
+
+Loading pipeline components...:   0%|          | 0/7 [00:00<?, ?it/s]Loading pipeline components...:  14%|█▍        | 1/7 [00:00<00:03,  1.84it/s]Loading pipeline components...:  29%|██▊       | 2/7 [00:00<00:01,  3.40it/s]You set `add_prefix_space`. The tokenizer needs to be converted from the slow tokenizers
+Loading pipeline components...:  43%|████▎     | 3/7 [00:01<00:01,  2.92it/s]Loading pipeline components...:  57%|█████▋    | 4/7 [00:01<00:01,  2.27it/s]Loading pipeline components...:  71%|███████▏  | 5/7 [00:08<00:05,  2.65s/it]
+Loading checkpoint shards:   0%|          | 0/2 [00:00<?, ?it/s][A
+Loading checkpoint shards:  50%|█████     | 1/2 [00:01<00:01,  1.18s/it][A
+Loading checkpoint shards: 100%|██████████| 2/2 [00:02<00:00,  1.14s/it][ALoading checkpoint shards: 100%|██████████| 2/2 [00:02<00:00,  1.14s/it]
+Loading pipeline components...:  86%|████████▌ | 6/7 [00:10<00:02,  2.56s/it]Loading pipeline components...: 100%|██████████| 7/7 [00:10<00:00,  1.51s/it]
+
+=== seed 40 (good) radius=0.03 ===
+0it [00:00, ?it/s]5it [00:03,  1.35it/s]6it [00:06,  1.25s/it]7it [00:09,  1.68s/it]8it [00:12,  2.03s/it]9it [00:15,  2.33s/it]10it [00:19,  2.59s/it]11it [00:22,  2.78s/it]12it [00:25,  2.86s/it]13it [00:28,  2.93s/it]14it [00:31,  2.98s/it]15it [00:34,  3.01s/it]16it [00:37,  3.04s/it]17it [00:41,  3.07s/it]18it [00:44,  3.08s/it]19it [00:47,  3.10s/it]20it [00:50,  3.11s/it]21it [00:53,  3.12s/it]22it [00:56,  3.13s/it]23it [00:59,  3.14s/it]24it [01:03,  3.14s/it]25it [01:06,  3.15s/it]26it [01:09,  3.15s/it]27it [01:12,  3.16s/it]28it [01:15,  3.16s/it]28it [01:15,  2.70s/it]
+
+=== seed 20 (flip180) radius=0.03 ===
+0it [00:00, ?it/s]5it [00:03,  1.58it/s]6it [00:06,  1.20s/it]7it [00:09,  1.67s/it]8it [00:12,  2.05s/it]9it [00:15,  2.35s/it]10it [00:18,  2.57s/it]11it [00:22,  2.73s/it]12it [00:25,  2.85s/it]13it [00:28,  2.94s/it]14it [00:31,  3.00s/it]15it [00:34,  3.05s/it]16it [00:37,  3.08s/it]17it [00:40,  3.10s/it]18it [00:44,  3.11s/it]19it [00:47,  3.12s/it]20it [00:50,  3.13s/it]21it [00:53,  3.13s/it]22it [00:56,  3.14s/it]23it [00:59,  3.15s/it]24it [01:03,  3.15s/it]25it [01:06,  3.15s/it]26it [01:09,  3.15s/it]27it [01:12,  3.15s/it]28it [01:15,  3.15s/it]28it [01:15,  2.70s/it]
+
+=== seed 30 (retile4x4) radius=0.03 ===
+0it [00:00, ?it/s]5it [00:03,  1.59it/s]6it [00:06,  1.19s/it]7it [00:09,  1.66s/it]8it [00:12,  2.04s/it]9it [00:15,  2.34s/it]10it [00:18,  2.56s/it]11it [00:22,  2.73s/it]12it [00:25,  2.85s/it]13it [00:28,  2.94s/it]14it [00:31,  3.00s/it]15it [00:34,  3.05s/it]16it [00:37,  3.08s/it]17it [00:40,  3.10s/it]18it [00:44,  3.12s/it]19it [00:47,  3.13s/it]20it [00:50,  3.14s/it]21it [00:53,  3.14s/it]22it [00:56,  3.15s/it]23it [00:59,  3.15s/it]24it [01:03,  3.15s/it]25it [01:06,  3.15s/it]26it [01:09,  3.15s/it]27it [01:12,  3.15s/it]28it [01:15,  3.15s/it]28it [01:15,  2.70s/it]
+
+================ COMPARISON ================
+            seed |    k3 share t0->tF |    k4 share t0->tF |  lowband quadfrac mean
+            good | 0.217 -> 0.247      | 0.122 -> 0.114      |                  0.268
+         flip180 | 0.217 -> 0.251      | 0.122 -> 0.121      |                  0.267
+       retile4x4 | 0.217 -> 0.170      | 0.122 -> 0.189      |                  0.230
+
+Saved -> .pipeline/velphase_compare/ (per-seed npz + tiling_w/quadfrac heatmaps + summary.json)

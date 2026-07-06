@@ -10,6 +10,8 @@ outputs/
 .pipeline/.session-context.md
 .pipeline/roma_cache/
 .pipeline/warp_audit/
+.pipeline/warp_validation/
+.pipeline/g2_reward_audit/
 
 # Local agent/runtime state
 .claude/scheduled_tasks.lock
@@ -29,3 +31,6 @@ venv/
 .idea/
 .vscode/
 .DS_Store
+
+# stray local HF cache
+.hf_cache/

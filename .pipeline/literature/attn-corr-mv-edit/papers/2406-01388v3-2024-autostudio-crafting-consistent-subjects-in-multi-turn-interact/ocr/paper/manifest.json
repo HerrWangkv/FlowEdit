@@ -1,0 +1,12 @@
+{
+  "input_path": "/storage_local/kwang/repos/mv-flowedit/.pipeline/literature/attn-corr-mv-edit/papers/2406-01388v3-2024-autostudio-crafting-consistent-subjects-in-multi-turn-interact/paper.pdf",
+  "output_dir": "/storage_local/kwang/repos/mv-flowedit/.pipeline/literature/attn-corr-mv-edit/papers/2406-01388v3-2024-autostudio-crafting-consistent-subjects-in-multi-turn-interact/ocr/paper",
+  "backend": "pdfminer",
+  "documents": [
+    {
+      "markdown_path": "/storage_local/kwang/repos/mv-flowedit/.pipeline/literature/attn-corr-mv-edit/papers/2406-01388v3-2024-autostudio-crafting-consistent-subjects-in-multi-turn-interact/ocr/paper/doc_0.md",
+      "markdown_image_paths": [],
+      "output_image_paths": []
+    }
+  ]
+}

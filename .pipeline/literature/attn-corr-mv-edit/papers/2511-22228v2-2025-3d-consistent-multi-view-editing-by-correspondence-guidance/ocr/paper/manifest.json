@@ -1,0 +1,12 @@
+{
+  "input_path": "/storage_local/kwang/repos/mv-flowedit/.pipeline/literature/attn-corr-mv-edit/papers/2511-22228v2-2025-3d-consistent-multi-view-editing-by-correspondence-guidance/paper.pdf",
+  "output_dir": "/storage_local/kwang/repos/mv-flowedit/.pipeline/literature/attn-corr-mv-edit/papers/2511-22228v2-2025-3d-consistent-multi-view-editing-by-correspondence-guidance/ocr/paper",
+  "backend": "pdfminer",
+  "documents": [
+    {
+      "markdown_path": "/storage_local/kwang/repos/mv-flowedit/.pipeline/literature/attn-corr-mv-edit/papers/2511-22228v2-2025-3d-consistent-multi-view-editing-by-correspondence-guidance/ocr/paper/doc_0.md",
+      "markdown_image_paths": [],
+      "output_image_paths": []
+    }
+  ]
+}

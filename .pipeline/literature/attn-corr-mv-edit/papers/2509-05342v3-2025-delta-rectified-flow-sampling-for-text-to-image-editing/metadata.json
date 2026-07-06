@@ -1,0 +1,23 @@
+{
+  "source": "arxiv",
+  "title": "Delta Rectified Flow Sampling for Text-to-Image Editing",
+  "authors": [
+    "Gaspard Beaudouin",
+    "Minghan Li",
+    "Jaeyeon Kim",
+    "Sung-Hoon Yoon",
+    "Mengyu Wang"
+  ],
+  "abstract": "We propose Delta Rectified Flow Sampling (DRFS), a novel inversion-free, path-aware editing framework within rectified flow models for text-to-image editing. DRFS is a distillation-based method that explicitly models the discrepancy between the source and target velocity fields in order to mitigate over-smoothing artifacts rampant in prior distillation sampling approaches. We further introduce a time-dependent shift term to push noisy latents closer to the target trajectory, enhancing the alignment with the target distribution. We theoretically demonstrate that disabling this shift recovers Delta Denoising Score (DDS), bridging score-based diffusion optimization and velocity-based rectified-flow optimization. Moreover, under rectified-flow dynamics, a linear shift schedule recovers the inversion-free method FlowEdit as a strict special case, yielding a unifying view of optimization and ODE editing. We conduct an analysis to guide the design of our shift term, and experimental results on the widely used PIE Benchmark indicate that DRFS achieves superior editing quality, fidelity, and controllability while requiring no architectural modifications. Code is available at https://github.com/Harvard-AI-and-Robotics-Lab/DeltaRectifiedFlowSampling.",
+  "year": 2025,
+  "published": "2025-09-01T21:51:24Z",
+  "landing_page": "https://arxiv.org/abs/2509.05342v3",
+  "pdf_url": "https://arxiv.org/pdf/2509.05342v3.pdf",
+  "doi": null,
+  "arxiv_id": "2509.05342v3",
+  "venue": "arXiv",
+  "rank": 8,
+  "paper_slug": "2509-05342v3-2025-delta-rectified-flow-sampling-for-text-to-image-editing",
+  "local_pdf_path": "/storage_local/kwang/repos/mv-flowedit/.pipeline/literature/attn-corr-mv-edit/papers/2509-05342v3-2025-delta-rectified-flow-sampling-for-text-to-image-editing/paper.pdf",
+  "pdf_status": "downloaded"
+}

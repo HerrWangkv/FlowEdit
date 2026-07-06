@@ -1,0 +1,11 @@
+# Methods and Implementation Specialist Review
+
+| Idea | Clarity | Novelty | Validity | Feasibility | Significance |
+|---|---:|---:|---:|---:|---:|
+| I3 | 7 | 7 | 4 | 5 | 7 |
+| I4 | 8 | 5 | 6 | 7 | 7 |
+| I5 | 7 | 3 | 5 | 3 | 6 |
+
+I3 is implementable only if the shared code has a concrete injection interface. The lowest-risk version is a shared low-rank perturbation of target text embeddings or pooled transformer conditioning, not a spatial latent offset. I4 can reuse checkpoint/resume machinery already in the repository and is therefore the fastest reliable probe. I5 requires reconstruction, differentiable rendering, object segmentation, and 3D optimization infrastructure absent from the current code.
+
+Recommendation: first implement a bounded I4 diagnostic that evaluates whether a late set reward has selection signal; implement I3 only if that signal exists or with a derivative-free shared-code search.

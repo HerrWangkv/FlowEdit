@@ -1,0 +1,178 @@
+{
+  "objective": "Training-free multi-view consistent image editing without explicit spatial warping",
+  "hard_constraints": {
+    "model_training": false,
+    "finetuning": false,
+    "new_learned_parameters": false,
+    "explicit_pixel_or_latent_warp": false,
+    "allowed": [
+      "frozen pretrained model inference",
+      "test-time latent/noise/prompt/3D representation optimization",
+      "multi-candidate sampling and reward-based selection"
+    ]
+  },
+  "evidence_base": {
+    "papers_read": 8,
+    "ocr_corpus_size": 85
+  },
+  "ideas": [
+    {
+      "id": "I1",
+      "name": "Mosaic Joint FlowEdit",
+      "summary": "Pack all ordered views into one bordered mosaic, edit the mosaic in a single FLUX/FlowEdit trajectory, then split it back into views. All views share one latent canvas and one global self-attention graph, so target identity can emerge once rather than independently per view.",
+      "mechanism": [
+        "Construct a 3x3 camera-ordered contact sheet with fixed tile positions and separators",
+        "Run stock training-free FlowEdit once on the entire sheet",
+        "Use tile-aware positional labels only in the text prompt; add no learned modules",
+        "Optionally run a weak per-view preservation refinement initialized from each edited tile"
+      ],
+      "training_free": true,
+      "breakthrough": {
+        "paper": "RealCraft (arXiv:2312.12635)",
+        "limitation": "RealCraft depends on potentially inaccurate per-frame cross-attention maps",
+        "advance": "Obtains cross-view communication from native global self-attention on one canvas, without extracting maps or establishing correspondence"
+      },
+      "minimal_experiment": "Run the existing 9-view bear-to-lion case as one 3x3 mosaic and compare Lion-count, DINO-Inst, per-view sharpness, and source preservation against independent FlowEdit and early-consensus.",
+      "main_risks": [
+        "Each tile has reduced effective resolution",
+        "The model may interpret the mosaic as one collage rather than nine views of one object",
+        "Borders or neighboring tiles may leak appearance"
+      ]
+    },
+    {
+      "id": "I2",
+      "name": "Pseudo-Video DFV Editing",
+      "summary": "Order the views along the camera path and treat them as frames of a frozen pretrained Video DiT. Apply a DFVEdit-style clean-latent transformation so native spatiotemporal full attention, rather than external flow, supplies joint consistency.",
+      "mechanism": [
+        "Order views by camera pose or capture index",
+        "Encode the view set with a frozen video VAE/Video DiT",
+        "Apply Conditional Delta Flow Vector updates under the target prompt",
+        "Use forward and reversed view orders and retain only order-stable edits"
+      ],
+      "training_free": true,
+      "breakthrough": {
+        "paper": "DFVEdit (arXiv:2506.20967)",
+        "limitation": "Validated on temporally continuous videos and limited on large layout changes",
+        "advance": "Tests whether a native video prior generalizes to unordered large-baseline multi-view image sets, with order-stability as a reliability test"
+      },
+      "minimal_experiment": "Run one 9-frame pseudo-video edit in forward/reverse camera order; score DINO-Inst, Lion-count, view preservation, and sensitivity to ordering.",
+      "main_risks": [
+        "Video priors expect small temporal motion, not large-baseline viewpoint change",
+        "Video VAE resolution and model memory cost",
+        "DFVEdit itself reports failure on large shape variation"
+      ]
+    },
+    {
+      "id": "I3",
+      "name": "Scene Identity Code Optimization",
+      "summary": "Represent the edit with one non-spatial scene identity vector shared across all views plus independent view residuals. Optimize only that vector at test time using late decoded multi-view semantic and instance rewards; never average or spatially align view latents.",
+      "mechanism": [
+        "Introduce a shared low-rank channel/token offset into each view's target-conditioning or initial noise",
+        "Keep spatial latent residuals view-specific",
+        "Decode low-resolution previews at selected late timesteps",
+        "Optimize the shared vector for target alignment plus set-level DINO instance agreement while penalizing background change"
+      ],
+      "training_free": true,
+      "breakthrough": {
+        "paper": "DNAEdit (arXiv:2506.01430)",
+        "limitation": "Direct noise alignment is single-image and cannot enforce a shared target identity",
+        "advance": "Lifts structured-noise alignment from an image variable to a scene-level identity variable shared by the entire view set"
+      },
+      "minimal_experiment": "Optimize a 64-256D shared code for the existing nine views with 3-5 late preview evaluations; compare against fixed shared Gaussian noise and per-view independent noise.",
+      "main_risks": [
+        "The chosen injection location may have weak identity control",
+        "DINO agreement can reward under-editing or source identity",
+        "Test-time gradients through repeated FLUX previews are expensive"
+      ]
+    },
+    {
+      "id": "I4",
+      "name": "Set-Reward Particle FlowEdit",
+      "summary": "Convert the deterministic FlowEdit trajectory into a small stochastic particle population and resample entire nine-view sets using a late, set-level reward. The unit of selection is one complete multi-view edit, not one view or an early latent proxy.",
+      "mechanism": [
+        "Inject calibrated SDE noise only around the semantic commitment window",
+        "Maintain 4-8 correlated particles, each containing all views",
+        "Decode late previews and score target class, DINO instance agreement, and background preservation jointly",
+        "Use rollover budget forcing to spend remaining evaluations only on improving particles"
+      ],
+      "training_free": true,
+      "breakthrough": {
+        "paper": "Inference-Time Scaling for Flow Models (arXiv:2503.19385)",
+        "limitation": "Optimizes single generated samples with generic rewards, not coherent edited view sets",
+        "advance": "Defines a multi-view set reward and particle unit that directly targets one coherent edited instance"
+      },
+      "minimal_experiment": "Four particles on the bear scene, branching at progress 0.5 and selected at progress 0.75 using Lion-count + DINO-Inst + preservation. Compare with the failed early Stage-C best-of-K selector.",
+      "main_risks": [
+        "Reward hacking and preference for minimally edited bears",
+        "Four to eight times inference cost",
+        "Late selection may leave too few steps for correction"
+      ]
+    },
+    {
+      "id": "I5",
+      "name": "VGGT-Initialized Shared 3D Feature Editing",
+      "summary": "Use VGGT only to initialize a shared point/Gaussian scene representation, then optimize semantic features and appearance at test time from all edited views. Geometry supplies a common state but never warps pixels or latents between images.",
+      "mechanism": [
+        "Initialize 3D points/Gaussians and cameras from frozen VGGT predictions",
+        "Attach one shared semantic identity embedding to the target object region",
+        "Render feature/depth conditions into each view for frozen diffusion editing",
+        "Optimize only scene representation parameters against all edited views and text"
+      ],
+      "training_free": true,
+      "breakthrough": {
+        "paper": "GaussCtrl (arXiv:2403.08733) and EditSplat (arXiv:2412.11520)",
+        "limitation": "Depend on a pre-optimized 3DGS and inconsistent 2D diffusion supervision",
+        "advance": "Uses feed-forward VGGT initialization and a shared semantic feature state to reduce reconstruction setup and avoid hard pixel transport"
+      },
+      "minimal_experiment": "Build a coarse VGGT point/Gaussian proxy for the bear scene and test whether one optimized object identity embedding yields more consistent rendered edit conditions than independent view prompts.",
+      "main_risks": [
+        "Test-time scene optimization may still be slow",
+        "VGGT geometry can be incomplete around occlusions",
+        "Implementation scope is much larger than the other candidates"
+      ]
+    }
+  ],
+  "status": "evaluated_subset",
+  "evaluations": {
+    "selected": [
+      "I3",
+      "I4",
+      "I5"
+    ],
+    "novelty_verification": {
+      "I3": "moderate_overlap",
+      "I4": "high_overlap_unless_narrowed",
+      "I5": "high_overlap"
+    },
+    "scores": {
+      "I3": {
+        "clarity": 7.3,
+        "novelty": 7.3,
+        "validity": 4.7,
+        "feasibility": 5.0,
+        "impact": 7.7,
+        "overall": 6.4,
+        "decision": "accept"
+      },
+      "I4": {
+        "clarity": 8.0,
+        "novelty": 5.0,
+        "validity": 6.3,
+        "feasibility": 6.3,
+        "impact": 7.3,
+        "overall": 6.6,
+        "decision": "accept_narrowed"
+      },
+      "I5": {
+        "clarity": 7.3,
+        "novelty": 3.7,
+        "validity": 5.7,
+        "feasibility": 3.3,
+        "impact": 6.3,
+        "overall": 5.3,
+        "decision": "defer"
+      }
+    },
+    "meta_recommendation": "Hybrid I3+I4: optimize/search a shared non-spatial scene identity code using a late anti-collapse set reward; defer I5."
+  }
+}

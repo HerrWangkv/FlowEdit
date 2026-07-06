@@ -11,8 +11,10 @@ from PIL import Image
 
 from FlowEdit_utils import FlowEditFLUX, FlowEditSD3, _flowedit_progress
 from mvflow.canonical import CanonicalStateProjector, MultiChartCanonicalProjector, blend_flow
-from mvflow.frequency import apply_lowfreq_residual, lowpass_fft
+from mvflow.frequency import apply_lowfreq_residual, highpass_fft, lowpass_fft
 from mvflow.geometry import VGGTSceneGeometry, estimate_vggt_geometry
+from mvflow.grid import build_gutter_mask
+from mvflow.noise import WarpedNoise
 from mvflow.semantic_gate import (
     build_semantic_edges,
     mean_field_disagreement,
@@ -35,6 +37,11 @@ def parse_args():
     parser.add_argument("--mv-lowfreq-residual", action="store_true", default=None)
     parser.add_argument("--mv-lowfreq-radius", type=float, default=None)
     parser.add_argument("--mv-lowfreq-radius-schedule", default=None, help="comma-separated radius knots")
+    parser.add_argument("--velocity-highpass", action="store_true", default=None, help="plan §3l: apply each step's editing velocity only at high frequencies (zero the low-frequency edit)")
+    parser.add_argument("--velocity-highpass-radius", type=float, default=None, help="Nyquist-normalized cutoff; editing-velocity freqs <= radius are zeroed")
+    parser.add_argument("--velocity-phase-lock", action="store_true", default=None, help="plan §3m: parameter-free geometry lock — project editing velocity onto the latent-aligned (appearance) subspace, dropping the quadrature (structure-translating) component")
+    parser.add_argument("--wavelet-phase-lock", action="store_true", default=None, help="plan §3n: DTCWPT phase-lock — freeze edit-state coarse structure phase to the source per local oriented subband (locks per-cell pose + grid layout)")
+    parser.add_argument("--wavelet-cutoff", type=float, default=None, help="Nyquist-normalized DTCWPT cutoff; subbands below take source phase (locked), above stay free")
     parser.add_argument("--mv-canonical-state", action="store_true", help="enable canonical state-space consensus")
     parser.add_argument("--mv-canonical-view", default=None, help="canonical view index or 'auto'")
     parser.add_argument("--mv-canonical-alpha-schedule", default=None, help="comma-separated canonical alpha knots")
@@ -54,7 +61,73 @@ def parse_args():
     parser.add_argument("--mv-roma-flow-dir", default=None, help="W2: dir of cached RoMa dense flow/certainty; swaps consensus correspondence (trust weights unchanged)")
     parser.add_argument("--seed", type=int, default=None, help="override the seed in every experiment (for seed-robustness sweeps; leaves the yaml untouched)")
     parser.add_argument("--exp-name-suffix", type=str, default=None, help="append this to every experiment's exp_name so overridden runs land in distinct output dirs")
+    parser.add_argument("--mv-warped-noise", action="store_true", default=None, help="N0 (plan §3i): geometry-consistent warped noise (canonical tracks) replacing shared CRN noise")
     return parser.parse_args()
+
+
+def build_gutter_repaint(exp, source_latents, pipe):
+    """G1 (plan §3k): RePaint-freeze the gutter lattice to the source for the whole
+    trajectory, making a re-tiling of the grid structurally impossible. Reuses the B5
+    ``_apply_repaint`` machine: mask=1 on gutter (frame + separators) at latent res,
+    condition = the encoded source grid itself.
+    """
+    cfg = exp.get("g1_gutter")
+    if not cfg:
+        return None
+    Hs, Ws = int(source_latents.shape[-2]), int(source_latents.shape[-1])
+    num_channels = pipe.transformer.config.in_channels // 4
+    mask = build_gutter_mask(
+        rows=int(cfg.get("rows", 3)), cols=int(cfg.get("cols", 3)),
+        cell_h=int(cfg["cell_h_latent"]), cell_w=int(cfg["cell_w_latent"]),
+        gutter=int(cfg["gutter_latent"]), height=Hs, width=Ws,
+    ).to(source_latents.device)
+    frac = float(mask.mean())
+    print(f"G1 gutter repaint: latent {Hs}x{Ws}, gutter pixels {frac*100:.1f}% pinned to source")
+    mask_packed = pipe._pack_latents(
+        mask.expand(1, num_channels, Hs, Ws).contiguous(), 1, num_channels, Hs, Ws
+    )
+    ref_packed = pipe._pack_latents(
+        source_latents.to(source_latents.dtype).contiguous(), 1, num_channels, Hs, Ws
+    )
+    return {"latent": ref_packed, "mask": mask_packed}
+
+
+def build_warped_noise(geometry, source_latents, exp, args):
+    """N0 (plan §3i): geometry-consistent warped noise over canonical tracks.
+
+    Reuses the frozen VGGT gates (cycle/depth) to build correspondence edges, then
+    identifies corresponding latent pixels into surface tracks (point-cloud canonical,
+    the all-pairs union of §3.2). The per-view correlated coverage ``c_v`` is measured
+    against a soft foreground proxy (VGGT normalized confidence) and the pre-registered
+    interpretability gate (stubborn {0,3,6,8} each ≥0.60) is reported.
+    """
+    field_size = source_latents.shape[-2:]
+    device = source_latents.device
+    edges = geometry.build_edges(
+        field_size,
+        device,
+        edge_mode=exp.get("mv_edges", "all"),
+        cycle_threshold=float(exp.get("mv_cycle_threshold", 2.0)),
+        depth_relative_tolerance=float(exp.get("mv_depth_relative_tolerance", 0.08)),
+    )
+    _, confidence, _, _ = geometry._scaled(field_size, device)
+    foreground = confidence[:, None]  # soft object proxy in [0,1] for the c_v denominator
+    warped = WarpedNoise.from_edges(
+        edges, geometry.num_views, int(field_size[0]), int(field_size[1]),
+        enabled=True, foreground=foreground,
+    )
+    cov = warped.coverage
+    print("N0 warped-noise per-view correlated coverage c_v: "
+          + " ".join(f"{c:.2f}" for c in cov.tolist()))
+    stubborn = [v for v in (0, 3, 6, 8) if v < geometry.num_views]
+    stub_cov = {v: float(cov[v]) for v in stubborn}
+    warped.gate_ok = all(c >= 0.60 for c in stub_cov.values())
+    warped.stubborn_coverage = stub_cov
+    print(f"N0 stubborn coverage {stub_cov}; "
+          f"interpretability gate (>=0.60) {'PASS' if warped.gate_ok else 'FAIL'}")
+    print(f"N0 canonical tracks: {warped.num_tracks} "
+          f"(of {geometry.num_views * field_size[0] * field_size[1]} pixels)")
+    return warped
 
 
 def _build_view_prompts(target_prompt, exp, num_views, mv_enabled):
@@ -122,6 +195,89 @@ def _mv_schedule_values(exp, args):
         parse_schedule(alpha_value, [1.0, 0.7, 0.3, 0.0]),
         mode,
     )
+
+
+def build_velocity_highpass_projector(exp, args):
+    """High-frequency-only editing velocity (plan §3l).
+
+    At every FlowEdit step the editing field ``V_delta = V_tar - V_src`` is passed
+    through an ideal radial FFT high-pass: frequencies below ``radius`` (Nyquist-
+    normalized) are zeroed, so only the high-frequency part of the edit is applied and
+    the low-frequency editing velocity is held at 0. This leaves the coarse layout /
+    geometry of the source untouched while letting texture / fine detail change --
+    the single-image grid path benefits because the 3x3 cell lattice (a low-frequency
+    structure) cannot drift or re-tile. Works view-agnostically on the spatial field.
+
+    Config (``velocity_highpass``):
+      enabled: true
+      radius: 0.25            # cutoff; freqs <= radius zeroed. optional radius_schedule.
+    """
+    cfg = exp.get("velocity_highpass")
+    enabled = bool(cfg.get("enabled", False)) if isinstance(cfg, dict) else bool(cfg)
+    if args.velocity_highpass is not None:
+        enabled = args.velocity_highpass
+    if not enabled:
+        return None
+
+    cfg = cfg if isinstance(cfg, dict) else {}
+    radius_value = args.velocity_highpass_radius
+    if radius_value is None:
+        radius_value = float(cfg.get("radius", 0.25))
+    radius_schedule = parse_schedule(cfg.get("radius_schedule"), [radius_value])
+
+    def project(field, progress, *candidates):
+        return highpass_fft(field, radius_schedule(progress))
+
+    print(f"Velocity high-pass: zeroing editing-velocity freqs <= {radius_value} each step")
+    return project
+
+
+def build_velocity_phase_lock(exp, args):
+    """Parameter-free geometry lock (plan §3m). Projects the per-step editing velocity onto
+    the phase-aligned (in-phase/anti-phase) subspace of the latent per Fourier mode, dropping
+    the quadrature (structure-translating) component. Derived from the velphase diagnostic:
+    pose/layout drift lives in the +/-90-degrees velocity component; appearance editing lives
+    in the co-linear component. No radius to tune. Config: ``velocity_phase_lock.enabled``."""
+    cfg = exp.get("velocity_phase_lock")
+    enabled = bool(cfg.get("enabled", False)) if isinstance(cfg, dict) else bool(cfg)
+    if getattr(args, "velocity_phase_lock", None):
+        enabled = True
+    if not enabled:
+        return None
+
+    from mvflow.frequency import phase_project_velocity
+
+    def lock(velocity, latent, progress):
+        return phase_project_velocity(velocity, latent)
+
+    print("Velocity phase-lock: projecting editing velocity onto latent-aligned subspace "
+          "(parameter-free geometry lock)")
+    return lock
+
+
+def build_wavelet_state_lock(exp, args):
+    """DTCWPT phase-lock (plan §3n). Freezes the edit state's coarse structure phase to the
+    source per local oriented subband (locks per-cell pose + grid layout), magnitude free,
+    finest octave free. Localized + directional -> can separate the per-cell flip that global
+    FFT filters could not. Config: ``wavelet_phase_lock.{enabled,cutoff,J}``."""
+    cfg = exp.get("wavelet_phase_lock")
+    enabled = bool(cfg.get("enabled", False)) if isinstance(cfg, dict) else bool(cfg)
+    if getattr(args, "wavelet_phase_lock", None):
+        enabled = True
+    if not enabled:
+        return None
+    cfg = cfg if isinstance(cfg, dict) else {}
+    J = int(cfg.get("J", 4))
+    if bool(cfg.get("gated", False)):
+        from mvflow.wavelet_lock import build_wavelet_gated_lock
+        print(f"Wavelet gated phase-lock: data-driven per-subband/orientation gate "
+              f"(source |Z| significance x velocity tangential fraction), J={J}")
+        return build_wavelet_gated_lock(J=J, lock_ll=bool(cfg.get("lock_ll", False)))
+    cutoff = float(args.wavelet_cutoff if getattr(args, "wavelet_cutoff", None) is not None
+                   else cfg.get("cutoff", 0.5))
+    from mvflow.wavelet_lock import build_wavelet_phase_lock
+    print(f"Wavelet phase-lock: DTCWPT freeze coarse structure phase to source (cutoff={cutoff}, J={J})")
+    return build_wavelet_phase_lock(cutoff=cutoff, J=J)
 
 
 def build_mv_projector(geometry, source_latents, exp, args):
@@ -888,6 +1044,29 @@ def main():
                     else (None, None)
                 )
 
+            # plan §3l: high-frequency-only editing velocity. Standalone field
+            # projector (view-agnostic) for the single-image grid path where no MV
+            # projector is active. Applied each step to V_delta = V_tar - V_src.
+            velocity_highpass = build_velocity_highpass_projector(exp, args)
+            if velocity_highpass is not None:
+                if field_projector is not None:
+                    raise ValueError("velocity_highpass cannot be combined with an MV field projector")
+                field_projector = velocity_highpass
+
+            warped_noise = None
+            if mv_enabled and (args.mv_warped_noise or exp.get("mv_warped_noise", False)):
+                warped_noise = build_warped_noise(
+                    geometry_cache[tuple(image_paths)], source_latents, exp, args
+                )
+
+            # plan §3m: parameter-free geometry lock (velphase-derived phase projection).
+            velocity_phase_lock = build_velocity_phase_lock(exp, args)
+            # plan §3n: DTCWPT phase-lock state filter.
+            wavelet_state_lock = build_wavelet_state_lock(exp, args)
+
+            # G1 (plan §3k): gutter-freeze repaint for the single-image grid path.
+            gutter_repaint = build_gutter_repaint(exp, source_latents, pipe)
+
             bestofk_config = exp.get("mv_bestofk") or {}
             bestofk_k = int(args.mv_bestofk or bestofk_config.get("K", 1))
             bestofk_enabled = (
@@ -943,6 +1122,10 @@ def main():
                         **common,
                         semantic_controller=semantic_controller,
                         target_guidance_schedule=guidance_schedule,
+                        warped_noise=warped_noise,
+                        repaint=gutter_repaint,
+                        phase_lock=velocity_phase_lock,
+                        state_filter=wavelet_state_lock,
                     )
                 output_images = decode_latents(pipe, edited, view_batch_size)
 

@@ -1,0 +1,36 @@
+{
+  "context_variables": {
+    "aggregated_scores": {
+      "I3": {
+        "clarity": 7.3,
+        "novelty": 7.3,
+        "validity": 4.7,
+        "feasibility": 5.0,
+        "impact": 7.7,
+        "overall": 6.4,
+        "decision": "accept"
+      },
+      "I4": {
+        "clarity": 8.0,
+        "novelty": 5.0,
+        "validity": 6.3,
+        "feasibility": 6.3,
+        "impact": 7.3,
+        "overall": 6.6,
+        "decision": "accept_narrowed"
+      },
+      "I5": {
+        "clarity": 7.3,
+        "novelty": 3.7,
+        "validity": 5.7,
+        "feasibility": 3.3,
+        "impact": 6.3,
+        "overall": 5.3,
+        "decision": "defer"
+      }
+    },
+    "decision": "accept",
+    "overall_avg": 6.1,
+    "report_text": "# Meta-Review: Training-Free Warp-Free Directions\n\n| Idea | Clarity | Novelty | Validity | Feasibility | Significance | Overall | Decision |\n|---|---:|---:|---:|---:|---:|---:|---|\n| I3 Scene Identity Code | 7.3 | 7.3 | 4.7 | 5.0 | 7.7 | **6.4** | accept |\n| I4 Set-Reward Particles | 8.0 | 5.0 | 6.3 | 6.3 | 7.3 | **6.6** | accept, narrowed |\n| I5 Shared 3D Feature | 7.3 | 3.7 | 5.7 | 3.3 | 6.3 | **5.3** | borderline accept / defer |\n\n## Area-chair synthesis\nThe strongest publishable direction is a **hybrid of I3 and a bounded I4**: a scene-level non-spatial identity code is the optimized variable, while a small stochastic/derivative-free set search supplies exploration and a late decoded set-level reward supplies supervision. This is not generic best-of-K: all views share one candidate identity code, spatial latents remain view-specific, and selection jointly requires target conversion, instance agreement, and preservation.\n\nI4 alone is easier but has reduced novelty after Coupled Diffusion Sampling. I3 alone is novel but underspecified and vulnerable to reward collapse. Their combination closes both weaknesses. I5 should be deferred because it is incremental relative to GaussCtrl/EditSplat and requires a different systems stack.\n\n## Required refinements\n1. Inject the shared variable through pooled target conditioning or a low-rank non-spatial channel, never a spatial warp.\n2. Pre-register an anti-collapse reward: target class/CLIP direction must pass before DINO instance agreement contributes.\n3. Use late previews; the earlier Stage-C experiment proved early CLIP/FG scores have no useful selection signal.\n4. Compare against fixed shared noise, independent noise, and the failed Stage-C best-of-K.\n5. First run a cheap reward-separability probe before any optimization loop.\n"
+  }
+}

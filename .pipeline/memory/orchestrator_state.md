@@ -1,43 +1,37 @@
 # Orchestrator State
-_最后同步：2026-07-03T09:30:00+02:00_
+_最后同步：2026-07-06T16:35:00Z_
 
 ## 全局进度看板
 
 | 阶段 | 状态 | 完成/总计 | 备注 |
 |------|------|----------|------|
-| Survey | 部分完成 | — | 吸收 FlowEdit/ChordEdit/VGGT/RoMa 实现；literature bank 为空 |
-| Ideation | done（本轮） | — | canonical state-space consensus 统一重构确立 |
-| Experiment | active | 0/0 登记 | **方法冻结 = early-consensus（VGGT-only）**；六重证伪完成；下一步泛化战役 |
-| Publication | pending | — | theory doc §12 canonical 推导完成；无论文结构 |
-
-任务树状态：`tasks.json` 仍为空（0/0），真实进展记录在 experiment_ledger（顶部 W2）与 decision_log。
+| Survey | done | 2/2 | S1 warp-free（8 篇）；S2 注意力对应/MV编辑/flow频域（+19 篇，共27），gap_matrix v2 |
+| Ideation | active | — | 注意力对应假说本轮部分证伪；定位收敛为"语义/几何分离诊断 + 几何注入 或 结构性相位锁" |
+| Experiment | active | 6/7 | tasks.json：G2.3 pending；本轮完成对应诊断三连（未登记为正式 task） |
+| Publication | pending | 0/0 | 无论文结构 |
 
 ## 当前活跃任务
+tasks.json 中无 status=in-progress 项。本轮实际进行的是 Survey S2 + 对应/注意力诊断（探针性质，未建正式 task）。
+- G2.3（Ablation and seed robustness）仍 pending，但方向已转，暂不激活。
 
-- **无 in-progress 任务**。方法主体已在 W2 冻结（early-consensus，VGGT-only）。
-- **下一步（待 Conductor kickoff）：泛化战役** — 首次实证 in-scope 声明（warp 一致/保形/外观编辑），用冻结的 VGGT-only early-consensus 配置。规模（标准 54 / 探路 4 / 全量 81 runs）到 kickoff 时与 Conductor 一起定。
-
-## 最近完成（最近5条）
-
-1. [2026-07-03] **W2 RoMa 共识边探针 → 方法冻结**：单变量换 chart flow 为 RoMa（cert>0.5），trust 权重不变。结果未过升级门槛（DINO +0.0035、FG −0.0035、CLIP-Dir −0.0011，无一 ≥0.01）→ 低通共识对 6–10px warp 误差稳健 → **VGGT-only 冻结**。
-2. [2026-07-03] **W1 RoMa 稠密审计 + 精确-warp B5 重测**：RoMa 稠密真值确认 trust 区内 6–10px 结构性误差（cycle 低估 4–7 倍）；B5 用 RoMa 条件重测 Lion 7→8/9 过主判据，但 DINO-Inst 0.766<0.835 败第二判据 → 实例身份失败在精确 warp 下存活，范式证伪硬化（排除 warp 混杂）。
-3. [2026-07-03] **W0 VGGT warp 审计**（纯只读）：初判"地板是物理非几何"被用户目检推翻 → 修正为 trust 区内 ~7px（局部≥10px）系统性错位 + 深度边拖影；B5 从"证伪"降级"混杂"待 W1 重测。
-4. [2026-07-03] **A0 + B5**：视角 prompt（顽固视角 {0,3,6,8}）未过 8/9；B5 顺序 warp 补全（RePaint 式）VGGT 条件下 Lion 平台，DINO 未达 → 双范式均证伪。
-5. [2026-07-03] **A0(实例指标) + B4**：加 DINO-Inst + Lion-count；确证 FG-Mode 实例盲区（逃逸配置 DINO < 源）；B4 逃逸移植（盆地初始化）未达 8/9 → 证伪。
-
-（更早：B3 逃逸后 Anchor K/V 证伪；B2.1 seed 稳健 + early-consensus 胜出；B2 时序反转 Pareto 支配 causal；Stage C 无选择信号；B1 basin trap；B0 撤销 A′。全部见 ledger。）
+## 最近完成任务（最近5条）
+- [本轮] Survey S2 + 对应诊断三连（VGGT warp/feature/attention + FLUX attention vs RoMa）— done 2026-07-06
+- G4-velhp Borderless grid + velocity high-pass（含 WaveLock J=5 SOTA）— done 2026-07-06
+- G2.2 Identity-preserving native-resolution refinement — done 2026-07-03
+- G2.1 Camera and pose endpoint-guidance probe — done 2026-07-03
+- G2.0 Reward separability and GT-camera audit — done 2026-07-03
 
 ## 决策点
-
-1. **泛化战役规模**：标准 54 / 探路 4 / 全量 81 runs 三选一（kickoff 时定）。
-2. **场景/target 集合**：泛化战役用哪些额外场景 + target edits（in-scope: warp 一致/保形/外观），需 Conductor 指定。
-3. **limitation 写法**：bear→lion 实例级不可达作为诊断案例写进论文的方式（六重证伪 + 双范式 + W1/W2 warp 稳健性）。
-4. pending 指标的旧消融（norm-causal/semantic-gate/global/temporal）是否补录数值——建议正式对比表时再补。
-5. `tasks.json` 结构化任务树是否补建（当前全靠 ledger 追踪）。
+1. **学术定位二选一（最核心）**：
+   - 路线 A：**几何注入** — 用 VGGT 显式 warp（≈RoMa 精度）消歧 FLUX 语义注意力，修位姿保身份。
+   - 路线 B：**结构性相位锁** — WaveLock J=5 SOTA，本轮诊断已补上"为何必要"（FLUX 注意力语义化、不能做几何锁）的因果论证。
+   - 两者可合并为一篇："诊断 grid 编辑的语义/几何对应分离 → 用几何先验或结构约束修位姿"。
+2. **是否加固镜像混叠主张**：确认 FLUX gross 误差是否具体落在镜像位置（逐视角对称轴），以坐实"语义混叠"叙事。
+3. **跨场景复现**：任何主张须冻结管线在 2–3 新场景验证（反过拟合政策）。
 
 ## 下一步建议
-
-1. **启动泛化战役**：用冻结的 `MV_FLUX_canonical_b21_earlyconsensus_exp.yaml`（VGGT-only），先跑探路规模（4 runs）验证 in-scope 声明，再定标准/全量。
-2. 泛化前先与 Conductor 确认场景集合与 target 列表（warp 一致/保形/外观编辑，避开实例级换物种）。
-3. limitation 章节素材已齐（六重证伪表 + W1/W2 warp 分析），可与实验并行起草。
-4. 择机补建 tasks.json；泛化战役是补建结构化任务树的自然契机。
+先在路线 A / 路线 B 之间定调（这决定论文主线）。若倾向把两者合并成一个"语义vs几何对应"叙事，则下一步实验为：
+- （加固）镜像位置量化 + FLUX 注意力逐 double-block 的 PCK 全扫；
+- （方法）VGGT-warp 消歧的 FLUX 注意力位姿锁 原型，或直接以 WaveLock J=5 为主、用本轮诊断补 motivation；
+- 冻结管线迁移到新场景。
+产出工具已就位：`visualize_vggt_attention.py`、`diagnose_attention_correspondence.py`、`visualize_flux_attention.py`、`diagnose_flux_attention_correspondence.py`、`diagnose_correspondence[_batch].py`。

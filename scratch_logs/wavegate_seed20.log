@@ -1,0 +1,25 @@
+
+==========
+== CUDA ==
+==========
+
+CUDA Version 12.1.1
+
+Container image Copyright (c) 2016-2023, NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+
+This container image and its contents are governed by the NVIDIA Deep Learning Container License.
+By pulling and using the container, you accept the terms and conditions of this license:
+https://developer.nvidia.com/ngc/nvidia-deep-learning-container-license
+
+A copy of this license is made available in this container at /NGC-DL-CONTAINER-LICENSE for your convenience.
+
+Loading pipeline components...:   0%|          | 0/7 [00:00<?, ?it/s]You set `add_prefix_space`. The tokenizer needs to be converted from the slow tokenizers
+Loading pipeline components...:  29%|██▊       | 2/7 [00:00<00:00,  5.01it/s]Loading pipeline components...:  43%|████▎     | 3/7 [00:02<00:04,  1.04s/it]Loading pipeline components...:  71%|███████▏  | 5/7 [00:19<00:10,  5.19s/it]Loading pipeline components...:  86%|████████▌ | 6/7 [00:21<00:04,  4.17s/it]
+Loading checkpoint shards:   0%|          | 0/2 [00:00<?, ?it/s][A
+Loading checkpoint shards:  50%|█████     | 1/2 [00:02<00:02,  2.37s/it][A
+Loading checkpoint shards: 100%|██████████| 2/2 [00:04<00:00,  2.38s/it][ALoading checkpoint shards: 100%|██████████| 2/2 [00:04<00:00,  2.38s/it]
+Loading pipeline components...: 100%|██████████| 7/7 [00:26<00:00,  4.36s/it]Loading pipeline components...: 100%|██████████| 7/7 [00:26<00:00,  3.77s/it]
+Wavelet gated phase-lock: data-driven per-subband/orientation gate (source |Z| significance x velocity tangential fraction), J=4
+0it [00:00, ?it/s]  gated-lock mean lock-weight by level (coarse->fine): [0.223, 0.225, 0.229, 0.203]
+5it [00:02,  2.23it/s]6it [00:04,  1.19it/s]7it [00:06,  1.17s/it]8it [00:08,  1.43s/it]9it [00:11,  1.64s/it]10it [00:13,  1.81s/it]11it [00:15,  1.93s/it]12it [00:17,  2.02s/it]13it [00:20,  2.09s/it]14it [00:22,  2.15s/it]15it [00:24,  2.19s/it]16it [00:26,  2.21s/it]17it [00:29,  2.24s/it]18it [00:31,  2.26s/it]19it [00:33,  2.27s/it]20it [00:36,  2.29s/it]21it [00:38,  2.31s/it]22it [00:40,  2.32s/it]23it [00:43,  2.34s/it]24it [00:45,  2.35s/it]25it [00:48,  2.36s/it]26it [00:50,  2.37s/it]27it [00:52,  2.38s/it]28it [00:55,  2.40s/it]28it [00:55,  1.97s/it]
+Done

@@ -1,0 +1,12 @@
+{
+  "input_path": "/storage_local/kwang/repos/mv-flowedit/.pipeline/literature/attn-corr-mv-edit/papers/1805-08841v3-2018-distribution-matching-losses-can-hallucinate-features-in-medic/paper.pdf",
+  "output_dir": "/storage_local/kwang/repos/mv-flowedit/.pipeline/literature/attn-corr-mv-edit/papers/1805-08841v3-2018-distribution-matching-losses-can-hallucinate-features-in-medic/ocr/paper",
+  "backend": "pdfminer",
+  "documents": [
+    {
+      "markdown_path": "/storage_local/kwang/repos/mv-flowedit/.pipeline/literature/attn-corr-mv-edit/papers/1805-08841v3-2018-distribution-matching-losses-can-hallucinate-features-in-medic/ocr/paper/doc_0.md",
+      "markdown_image_paths": [],
+      "output_image_paths": []
+    }
+  ]
+}

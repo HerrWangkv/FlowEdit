@@ -1,0 +1,88 @@
+{
+  "probe_resolution": [
+    320,
+    240
+  ],
+  "reward_size": [
+    238,
+    308
+  ],
+  "downscale": 3,
+  "config": {
+    "dataset_yaml": "mv_edits_bear.yaml",
+    "seed": 10,
+    "probe_downscale": 3,
+    "T_steps": 12,
+    "n_avg": 1,
+    "n_min": 0,
+    "n_max": 10,
+    "src_guidance_scale": 1.5,
+    "tar_guidance_scale": 5.5,
+    "lambda_cam": 0.5,
+    "lambda_spatial": 1.0,
+    "lr": 0.1,
+    "max_grad_norm": 1.0,
+    "guidance_image_size": 378,
+    "decode_chunk": 1,
+    "source_text": "a photo of a stone bear statue",
+    "target_text": "a photo of a stone lion statue"
+  },
+  "runtime_sec": {
+    "baseline": 21.29346799850464,
+    "guided": 95.35747718811035
+  },
+  "source": {
+    "rotation_rad": 0.028430776670575142,
+    "distance_rel": 0.06075672432780266,
+    "spatial": 1.0,
+    "lion": 0,
+    "lion_flags": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false
+    ],
+    "epipolar_diag": 0.788370955735445
+  },
+  "baseline": {
+    "rotation_rad": 0.8692340850830078,
+    "distance_rel": 0.5673205256462097,
+    "spatial": 0.4194552004337311,
+    "lion": 9,
+    "lion_flags": [
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true
+    ],
+    "epipolar_diag": 0.5650322027504444
+  },
+  "guided": {
+    "rotation_rad": 0.6901898980140686,
+    "distance_rel": 0.5244287848472595,
+    "spatial": 0.41872116923332214,
+    "lion": 9,
+    "lion_flags": [
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true
+    ],
+    "epipolar_diag": 0.565935930237174
+  }
+}

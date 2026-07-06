@@ -1,0 +1,43 @@
+{
+  "src_g1_anchor": 0.7709,
+  "nstep1": {
+    "lion": 8,
+    "lion_flags": [
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      false
+    ],
+    "dino_inst": 0.7686,
+    "g1_anchor": 0.6975,
+    "dG1_anchor": -0.0733,
+    "rot": 0.7331,
+    "dist": 0.5191,
+    "spatial": 0.5891
+  },
+  "nstep2": {
+    "lion": 9,
+    "lion_flags": [
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true
+    ],
+    "dino_inst": 0.7689,
+    "g1_anchor": 0.6928,
+    "dG1_anchor": -0.0781,
+    "rot": 0.8551,
+    "dist": 0.4239,
+    "spatial": 0.573
+  }
+}

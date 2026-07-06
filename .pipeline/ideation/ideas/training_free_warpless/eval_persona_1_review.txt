@@ -1,0 +1,11 @@
+# Senior ML Researcher Review
+
+| Idea | Clarity | Novelty | Validity | Feasibility | Significance |
+|---|---:|---:|---:|---:|---:|
+| I3 | 8 | 7 | 5 | 5 | 8 |
+| I4 | 8 | 5 | 6 | 6 | 7 |
+| I5 | 7 | 4 | 6 | 3 | 6 |
+
+I3 asks the cleanest research question: whether target identity can be factored from view geometry at test time. Its primary validity risk is reward degeneracy toward under-editing. I4 has a stronger mechanistic basis after the failed early Stage-C experiment, but novelty must be distinguished from Coupled Diffusion Sampling. I5 is scientifically valid but too close to existing 3DGS editing pipelines and too large for a focused next experiment.
+
+Recommendation: I3 accept; I4 borderline accept after narrowing; I5 reject as the primary contribution.

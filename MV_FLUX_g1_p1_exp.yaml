@@ -1,0 +1,21 @@
+# G1 (plan §3k) P1: single-image FLUX FlowEdit on the gutter grid with RePaint
+# gutter-freeze. Same G0 params (T=28, n_max=24, guidance 1.5/5.5). g1_gutter gives
+# the latent-resolution gutter geometry (cells 62x46 latent = 496x368 img / 8;
+# gutter 2 latent = 16 img). seed set per-run via --seed for {10,20,30}.
+- exp_name: "G1_GutterLock_P1_FLUX"
+  dataset_yaml: G1_grid_bear_gutter.yaml
+  model_type: "FLUX"
+  sampler_type: "FlowEditFLUX"
+  T_steps: 28
+  n_avg: 1
+  src_guidance_scale: 1.5
+  tar_guidance_scale: 5.5
+  n_min: 0
+  n_max: 24
+  seed: 10
+  g1_gutter:
+    rows: 3
+    cols: 3
+    cell_h_latent: 46
+    cell_w_latent: 62
+    gutter_latent: 2

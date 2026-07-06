@@ -1,0 +1,21 @@
+{
+  "source": "arxiv",
+  "title": "Unified Editing of Panorama, 3D Scenes, and Videos Through Disentangled Self-Attention Injection",
+  "authors": [
+    "Gihyun Kwon",
+    "Jangho Park",
+    "Jong Chul Ye"
+  ],
+  "abstract": "While text-to-image models have achieved impressive capabilities in image generation and editing, their application across various modalities often necessitates training separate models. Inspired by existing method of single image editing with self attention injection and video editing with shared attention, we propose a novel unified editing framework that combines the strengths of both approaches by utilizing only a basic 2D image text-to-image (T2I) diffusion model. Specifically, we design a sampling method that facilitates editing consecutive images while maintaining semantic consistency utilizing shared self-attention features during both reference and consecutive image sampling processes. Experimental results confirm that our method enables editing across diverse modalities including 3D scenes, videos, and panorama images.",
+  "year": 2024,
+  "published": "2024-05-27T04:44:36Z",
+  "landing_page": "https://arxiv.org/abs/2405.16823v1",
+  "pdf_url": "https://arxiv.org/pdf/2405.16823v1.pdf",
+  "doi": null,
+  "arxiv_id": "2405.16823v1",
+  "venue": "arXiv",
+  "rank": 5,
+  "paper_slug": "2405-16823v1-2024-unified-editing-of-panorama-3d-scenes-and-videos-through-disen",
+  "local_pdf_path": "/storage_local/kwang/repos/mv-flowedit/.pipeline/literature/attn-corr-mv-edit/papers/2405-16823v1-2024-unified-editing-of-panorama-3d-scenes-and-videos-through-disen/paper.pdf",
+  "pdf_status": "downloaded"
+}

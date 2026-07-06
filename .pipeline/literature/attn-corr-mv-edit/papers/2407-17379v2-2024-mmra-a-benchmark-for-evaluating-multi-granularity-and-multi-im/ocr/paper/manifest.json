@@ -1,0 +1,12 @@
+{
+  "input_path": "/storage_local/kwang/repos/mv-flowedit/.pipeline/literature/attn-corr-mv-edit/papers/2407-17379v2-2024-mmra-a-benchmark-for-evaluating-multi-granularity-and-multi-im/paper.pdf",
+  "output_dir": "/storage_local/kwang/repos/mv-flowedit/.pipeline/literature/attn-corr-mv-edit/papers/2407-17379v2-2024-mmra-a-benchmark-for-evaluating-multi-granularity-and-multi-im/ocr/paper",
+  "backend": "pdfminer",
+  "documents": [
+    {
+      "markdown_path": "/storage_local/kwang/repos/mv-flowedit/.pipeline/literature/attn-corr-mv-edit/papers/2407-17379v2-2024-mmra-a-benchmark-for-evaluating-multi-granularity-and-multi-im/ocr/paper/doc_0.md",
+      "markdown_image_paths": [],
+      "output_image_paths": []
+    }
+  ]
+}

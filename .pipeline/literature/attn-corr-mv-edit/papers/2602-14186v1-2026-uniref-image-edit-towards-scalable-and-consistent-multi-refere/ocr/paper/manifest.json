@@ -1,0 +1,12 @@
+{
+  "input_path": "/storage_local/kwang/repos/mv-flowedit/.pipeline/literature/attn-corr-mv-edit/papers/2602-14186v1-2026-uniref-image-edit-towards-scalable-and-consistent-multi-refere/paper.pdf",
+  "output_dir": "/storage_local/kwang/repos/mv-flowedit/.pipeline/literature/attn-corr-mv-edit/papers/2602-14186v1-2026-uniref-image-edit-towards-scalable-and-consistent-multi-refere/ocr/paper",
+  "backend": "pdfminer",
+  "documents": [
+    {
+      "markdown_path": "/storage_local/kwang/repos/mv-flowedit/.pipeline/literature/attn-corr-mv-edit/papers/2602-14186v1-2026-uniref-image-edit-towards-scalable-and-consistent-multi-refere/ocr/paper/doc_0.md",
+      "markdown_image_paths": [],
+      "output_image_paths": []
+    }
+  ]
+}

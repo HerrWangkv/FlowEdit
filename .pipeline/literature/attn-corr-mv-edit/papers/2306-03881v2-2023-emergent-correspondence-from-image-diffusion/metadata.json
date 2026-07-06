@@ -1,0 +1,23 @@
+{
+  "source": "arxiv",
+  "title": "Emergent Correspondence from Image Diffusion",
+  "authors": [
+    "Luming Tang",
+    "Menglin Jia",
+    "Qianqian Wang",
+    "Cheng Perng Phoo",
+    "Bharath Hariharan"
+  ],
+  "abstract": "Finding correspondences between images is a fundamental problem in computer vision. In this paper, we show that correspondence emerges in image diffusion models without any explicit supervision. We propose a simple strategy to extract this implicit knowledge out of diffusion networks as image features, namely DIffusion FeaTures (DIFT), and use them to establish correspondences between real images. Without any additional fine-tuning or supervision on the task-specific data or annotations, DIFT is able to outperform both weakly-supervised methods and competitive off-the-shelf features in identifying semantic, geometric, and temporal correspondences. Particularly for semantic correspondence, DIFT from Stable Diffusion is able to outperform DINO and OpenCLIP by 19 and 14 accuracy points respectively on the challenging SPair-71k benchmark. It even outperforms the state-of-the-art supervised methods on 9 out of 18 categories while remaining on par for the overall performance. Project page: https://diffusionfeatures.github.io",
+  "year": 2023,
+  "published": "2023-06-06T17:33:19Z",
+  "landing_page": "https://arxiv.org/abs/2306.03881v2",
+  "pdf_url": "https://arxiv.org/pdf/2306.03881v2.pdf",
+  "doi": null,
+  "arxiv_id": "2306.03881v2",
+  "venue": "arXiv",
+  "rank": 4,
+  "paper_slug": "2306-03881v2-2023-emergent-correspondence-from-image-diffusion",
+  "local_pdf_path": "/storage_local/kwang/repos/mv-flowedit/.pipeline/literature/attn-corr-mv-edit/papers/2306-03881v2-2023-emergent-correspondence-from-image-diffusion/paper.pdf",
+  "pdf_status": "downloaded"
+}

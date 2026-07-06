@@ -1,0 +1,23 @@
+# Grid + data-driven gated DTCWPT phase-lock (plan §3o).
+# No cutoff, no segmentation. Per DTCWT subband x orientation x location, compare the source
+# coefficient Z and the editing velocity V: lock phase to source where the velocity is
+# ROTATING existing strong source structure (pose/layout drift), free where it changes
+# magnitude/appearance or where the source has no structure (mane grows -> source empty ->
+# freed). Lock weight w = significance(|Z|) * tangential_fraction(V vs Z), used as the
+# per-coefficient phase-mix mask.
+- exp_name: "Grid_WaveGate_P1_FLUX"
+  dataset_yaml: G0_grid_bear.yaml
+  model_type: "FLUX"
+  sampler_type: "FlowEditFLUX"
+  T_steps: 28
+  n_avg: 1
+  src_guidance_scale: 1.5
+  tar_guidance_scale: 5.5
+  n_min: 0
+  n_max: 24
+  seed: 10
+  wavelet_phase_lock:
+    enabled: true
+    gated: true
+    J: 4
+    lock_ll: true

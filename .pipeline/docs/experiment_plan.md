@@ -1,26 +1,50 @@
-# Holdout Self-Validation Experiment Plan
+# RoMa-Gated Warp Validation Plan
 
 ## Objective
-Test whether independent Monte Carlo validation can suppress unsupported multi-view corrections and reduce changes outside the intended bear-to-lion edit, without adding segmentation or target-feature models.
+
+Determine whether RoMa correspondence with certainty gating is reliable enough to replace VGGT projective flow in any load-bearing explicit-warp path. This experiment evaluates warping itself, not bear-to-lion generation, so denoiser basin and instance-identity failures cannot confound the result.
 
 ## Dataset
-Nine fixed IN2N bear views from `mv_edits_bear.yaml`; target prompt is a stone lion statue in a park.
 
-## Baseline
-`MV_FLUX_semantic_temporal_exp.yaml`: four MC fields, temporal-prototype global selection, semantic-gated degree-normalized 72-edge WLS.
+The nine fixed source views in `mv_edits_bear.yaml`, evaluated at 736x992. Use all eight forward adjacent pairs `(target, source) = (0,1)..(7,8)`. Existing cached RoMa fields may be reused only after validating pair metadata and resolution.
 
-## Method
-Split four independently sampled MC fields into two proposal fields and two held-out validator fields. Select the proposal with minimum low-frequency cosine disagreement against the held-out validator consensus. Construct a detached pixelwise validation confidence from proposal/validator cosine agreement and multiply only the low-frequency WLS residual by this confidence. Remove the edit-strength floor and temporal prototype from this ablation. This first implementation validates at the same FlowEdit state; latent look-ahead is deferred because it requires candidate-specific extra transformer evaluations and would confound the minimal test.
+## Baselines and variants
+
+1. **Identity/no transport**: source image compared directly with the target.
+2. **VGGT**: current projective flow and current confidence/depth/cycle trust gate.
+3. **RoMa-0.5**: RoMa sampling flow where certainty > 0.5.
+4. **RoMa quality-gated**: RoMa-0.5 additionally rejected per pair when its overlap coverage or reconstruction improvement fails the pre-registered gate.
+
+No diffusion edit is run in this round.
 
 ## Implementation
-- Add holdout scoring/gating utilities and diagnostics in `mvflow/semantic_gate.py`.
-- Integrate `method: holdout_validate` in `run_script.py`.
-- Add `MV_FLUX_self_validate_exp.yaml`; do not modify the temporal baseline.
-- Add unit tests for independent split, compatible/incompatible confidence, detach, zero fields, and residual gating.
-- Document the method and same-state limitation in `docs/mv_flowedit_theory.md`.
 
-## Evaluation
-Run unit tests and a configuration smoke check, then run the full nine-view bear-to-lion experiment on GPU 1. Generate source 3x3 left / edit 3x3 right visualization. Compare visually with the temporal baseline, focusing on background, ground, lighting, statue pedestal/body, and lion morphology. Existing foreground metrics may be computed afterward but are not sufficient to measure preservation.
+Add a diagnostic under `experiments/warp_validation/` that:
 
-## Success criterion
-Unintended background/scene changes are visibly reduced relative to the temporal baseline while retaining recognizable lion morphology in most views. This is an exploratory visual criterion because the repository lacks a validated edit-region preservation metric.
+- loads or validates RoMa caches using the stored ordered pair and eval size;
+- reconstructs each target from its adjacent source with both VGGT and RoMa;
+- uses a common comparison region: valid image bounds intersected with VGGT trust and RoMa certainty > 0.5;
+- reports per-pair coverage, RGB L1, PSNR, and edge-gradient L1;
+- writes target/source/VGGT/RoMa/masks/residual panels plus a machine-readable JSON summary;
+- implements a pair-level quality gate without changing the production editing path.
+
+Run the existing warp unit tests first, then execute the diagnostic. Any implementation change requires tests for pair-direction validation, cache-resolution validation, common-mask construction, and gate behavior.
+
+## Evaluation and success criteria
+
+RoMa is accepted for a load-bearing warp path only if all conditions hold:
+
+- common-region coverage is at least 10% for at least 6/8 adjacent pairs;
+- RoMa RGB L1 improves over VGGT by at least 10% on at least 6/8 pairs;
+- RoMa edge-gradient L1 improves over VGGT on at least 6/8 pairs;
+- no accepted pair is worse than VGGT by more than 5% RGB L1;
+- visual panels show reduced double edges/dragging on object structure, not merely a smaller mask.
+
+If these criteria fail, RoMa remains an audit-only tool. If they pass, the next separately confirmed round may wire the quality-gated flow into explicit propagation and run one generation comparison.
+
+## Outputs
+
+- `experiments/warp_validation/` implementation
+- `.pipeline/warp_validation/summary.json`
+- `.pipeline/warp_validation/*.png`
+- appended result and verdict in `.pipeline/memory/experiment_ledger.md`

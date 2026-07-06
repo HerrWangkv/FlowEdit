@@ -1,0 +1,19 @@
+# Meta-Review: Training-Free Warp-Free Directions
+
+| Idea | Clarity | Novelty | Validity | Feasibility | Significance | Overall | Decision |
+|---|---:|---:|---:|---:|---:|---:|---|
+| I3 Scene Identity Code | 7.3 | 7.3 | 4.7 | 5.0 | 7.7 | **6.4** | accept |
+| I4 Set-Reward Particles | 8.0 | 5.0 | 6.3 | 6.3 | 7.3 | **6.6** | accept, narrowed |
+| I5 Shared 3D Feature | 7.3 | 3.7 | 5.7 | 3.3 | 6.3 | **5.3** | borderline accept / defer |
+
+## Area-chair synthesis
+The strongest publishable direction is a **hybrid of I3 and a bounded I4**: a scene-level non-spatial identity code is the optimized variable, while a small stochastic/derivative-free set search supplies exploration and a late decoded set-level reward supplies supervision. This is not generic best-of-K: all views share one candidate identity code, spatial latents remain view-specific, and selection jointly requires target conversion, instance agreement, and preservation.
+
+I4 alone is easier but has reduced novelty after Coupled Diffusion Sampling. I3 alone is novel but underspecified and vulnerable to reward collapse. Their combination closes both weaknesses. I5 should be deferred because it is incremental relative to GaussCtrl/EditSplat and requires a different systems stack.
+
+## Required refinements
+1. Inject the shared variable through pooled target conditioning or a low-rank non-spatial channel, never a spatial warp.
+2. Pre-register an anti-collapse reward: target class/CLIP direction must pass before DINO instance agreement contributes.
+3. Use late previews; the earlier Stage-C experiment proved early CLIP/FG scores have no useful selection signal.
+4. Compare against fixed shared noise, independent noise, and the failed Stage-C best-of-K.
+5. First run a cheap reward-separability probe before any optimization loop.

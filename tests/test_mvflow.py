@@ -13,6 +13,7 @@ from mvflow.canonical import (
 from mvflow.frequency import apply_lowfreq_residual, highpass_fft, lowpass_fft
 from mvflow.evaluation import edit_masks, edit_region_ph_loss, foreground_mode_consistency
 from mvflow.geometry import VGGTSceneGeometry, warp_tensor
+from mvflow.noise import WarpedNoise, build_canonical_tracks, correlated_coverage
 from mvflow.schedules import PiecewiseLinearSchedule, parse_schedule
 from mvflow.semantic import AnchorKVAttnProcessor
 from mvflow.wls import WarpEdge, WarpWLSProjector
@@ -894,3 +895,129 @@ class TemporalCandidateSelectionTests(unittest.TestCase):
         self.assertEqual(diagnostics.selected_index, 1)
         self.assertLess(diagnostics.selected_temporal_cost, 1e-6)
         torch.testing.assert_close(selected, candidates[1])
+
+
+class WarpedNoiseTests(unittest.TestCase):
+    """N0 (plan §3i): geometry-consistent warped noise (mvflow.noise)."""
+
+    def _excess_kurtosis(self, x):
+        x = x.flatten().double()
+        x = x - x.mean()
+        var = x.pow(2).mean()
+        return (x.pow(4).mean() / var.pow(2)).item() - 3.0
+
+    def test_a_per_view_marginal_is_standard_normal(self):
+        # Every pixel is exactly one standard-normal draw, so per-view marginals are N(0,1).
+        V, C, H, W = 2, 16, 96, 96
+        labels = torch.arange(V * H * W).reshape(V, H, W)  # every pixel its own track
+        sizes = torch.ones(V * H * W, dtype=torch.long)
+        noise = WarpedNoise(labels, sizes, enabled=True)
+        torch.manual_seed(0)
+        eps = noise.sample_spatial(C, torch.device("cpu"), torch.float32)
+        self.assertEqual(tuple(eps.shape), (V, C, H, W))
+        for v in range(V):
+            self.assertLess(eps[v].mean().abs().item(), 0.02)
+            self.assertLess((eps[v].var(unbiased=False) - 1.0).abs().item(), 0.03)
+            self.assertLess(abs(self._excess_kurtosis(eps[v])), 0.25)
+
+    def test_b_covered_pixels_correlated_uncovered_independent(self):
+        # View 0/1 share a track on the left half; the right half is per-view unique.
+        V, C, H, W = 2, 8, 32, 32
+        labels = torch.empty(V, H, W, dtype=torch.long)
+        sizes_list = []
+        tid = 0
+        covered = torch.zeros(H, W, dtype=torch.bool)
+        for y in range(H):
+            for x in range(W):
+                if x < W // 2:  # covered: both views share one track
+                    labels[0, y, x] = tid
+                    labels[1, y, x] = tid
+                    sizes_list.append(2)
+                    covered[y, x] = True
+                    tid += 1
+                else:  # uncovered: independent per (view, pixel)
+                    labels[0, y, x] = tid; sizes_list.append(1); tid += 1
+                    labels[1, y, x] = tid; sizes_list.append(1); tid += 1
+        sizes = torch.tensor(sizes_list, dtype=torch.long)
+        noise = WarpedNoise(labels, sizes, enabled=True)
+        torch.manual_seed(1)
+        eps = noise.sample_spatial(C, torch.device("cpu"), torch.float32)
+        cov = covered[None, None].expand(1, C, H, W)
+        # covered corresponding pixels are exactly equal across views (correlation 1)
+        torch.testing.assert_close(eps[0:1][cov], eps[1:2][cov], atol=0, rtol=0)
+        # uncovered pixels are independent across views: near-zero sample correlation
+        a = eps[0, :, :, W // 2:].flatten().double()
+        b = eps[1, :, :, W // 2:].flatten().double()
+        corr = ((a - a.mean()) * (b - b.mean())).mean() / (a.std() * b.std())
+        self.assertLess(abs(corr.item()), 0.05)
+
+    def test_c_disabled_is_bit_identical_to_shared_crn(self):
+        x = torch.randn(4, 16, 8, 8)
+        torch.manual_seed(7)
+        reference = _randn_like_views(x, shared=True)
+        torch.manual_seed(7)
+        via_static = WarpedNoise.shared_like(x)
+        self.assertTrue(torch.equal(reference, via_static))
+        # the disabled sampler routes through the same path
+        noise = WarpedNoise(torch.zeros(4, 8, 8, dtype=torch.long),
+                            torch.ones(1, dtype=torch.long), enabled=False)
+        torch.manual_seed(7)
+        via_sampler = noise.sample_like(x)
+        self.assertTrue(torch.equal(reference, via_sampler))
+
+    def test_d_coverage_correct_on_toy_warp_with_known_coverage(self):
+        # Identity flow (0) on a known 3x3 block -> those pixels correspond one-to-one
+        # to the same index in the other view; the rest is uncovered.
+        V, H, W = 2, 6, 6
+        flow = torch.zeros(1, 2, H, W)
+        weight = torch.zeros(1, 1, H, W)
+        weight[0, 0, :3, :3] = 1.0  # 9 corresponding pixels
+        edges = [WarpEdge(0, 1, flow, weight), WarpEdge(1, 0, flow, weight)]
+        labels, sizes = build_canonical_tracks(edges, V, H, W)
+        # exactly the 3x3 block is covered (track size 2) in each view
+        covered = (sizes[labels] >= 2)
+        self.assertEqual(int(covered[0].sum()), 9)
+        self.assertEqual(int(covered[1].sum()), 9)
+        cov_all = correlated_coverage(labels, sizes)
+        torch.testing.assert_close(cov_all, torch.tensor([9.0 / 36.0, 9.0 / 36.0]))
+        # within-view injectivity: no track repeats inside a single view
+        for v in range(V):
+            self.assertEqual(len(torch.unique(labels[v])), H * W)
+        # a foreground mask restricted to the covered block reports full coverage
+        fg = torch.zeros(V, 1, H, W)
+        fg[:, 0, :3, :3] = 1.0
+        cov_fg = correlated_coverage(labels, sizes, fg)
+        torch.testing.assert_close(cov_fg, torch.tensor([1.0, 1.0]))
+
+
+class GutterRepaintTests(unittest.TestCase):
+    """G1 (plan §3k): gutter mask + RePaint gutter-freeze."""
+
+    def test_gutter_bands_layout(self):
+        from mvflow.grid import gutter_bands
+        bands = gutter_bands(3, 46, 2)  # frame + 3 cells
+        self.assertEqual(bands, [(0, 2), (48, 50), (96, 98), (144, 146)])
+
+    def test_gutter_mask_shape_and_cells_free(self):
+        from mvflow.grid import build_gutter_mask
+        mask = build_gutter_mask(3, 3, 46, 62, 2, 146, 194)
+        self.assertEqual(tuple(mask.shape), (1, 1, 146, 194))
+        # gutter rows/cols are pinned
+        self.assertEqual(float(mask[0, 0, 0, :].min()), 1.0)     # top frame row
+        self.assertEqual(float(mask[0, 0, 48, :].min()), 1.0)    # internal row separator
+        # a cell interior pixel is free
+        self.assertEqual(float(mask[0, 0, 20, 30]), 0.0)
+        # layout mismatch is rejected
+        with self.assertRaises(ValueError):
+            build_gutter_mask(3, 3, 46, 62, 2, 100, 194)
+
+    def test_repaint_pins_gutter_to_source_bit_exact(self):
+        from mvflow.grid import build_gutter_mask
+        mask = build_gutter_mask(3, 3, 46, 62, 2, 146, 194)
+        source = torch.randn(1, 16, 146, 194)
+        edit = torch.randn(1, 16, 146, 194)
+        out = _apply_repaint(edit, source, mask)
+        gutter = mask.expand_as(source) > 0.5
+        # mask-covered region reproduces the source exactly; cells keep the edit
+        self.assertTrue(torch.equal(out[gutter], source[gutter]))
+        self.assertTrue(torch.equal(out[~gutter], edit[~gutter]))

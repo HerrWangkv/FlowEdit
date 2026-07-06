@@ -1,1 +1,53 @@
-{"version": 1, "tasks": []}
+{
+  "version": 1,
+  "tasks": [
+    {
+      "id": "W3-roma-gated-warp-validation",
+      "title": "Validate RoMa-gated explicit warping",
+      "stage": "experiment",
+      "status": "done",
+      "completed_at": "2026-07-03"
+    },
+    {
+      "id": "S1-warp-free-literature",
+      "title": "Survey warp-free multi-view editing literature",
+      "stage": "survey",
+      "status": "done",
+      "completed_at": "2026-07-03"
+    },
+    {
+      "id": "G2.0",
+      "title": "Reward separability and GT-camera audit",
+      "stage": "experiment",
+      "status": "done",
+      "completed_at": "2026-07-03"
+    },
+    {
+      "id": "G2.1",
+      "title": "Camera and pose endpoint-guidance probe",
+      "stage": "experiment",
+      "status": "done",
+      "completed_at": "2026-07-03"
+    },
+    {
+      "id": "G2.2",
+      "title": "Identity-preserving native-resolution refinement",
+      "stage": "experiment",
+      "status": "done",
+      "completed_at": "2026-07-03"
+    },
+    {
+      "id": "G2.3",
+      "title": "Ablation and seed robustness",
+      "stage": "experiment",
+      "status": "pending"
+    },
+    {
+      "id": "G4-velhp",
+      "title": "Borderless grid + high-frequency-only editing velocity (velocity high-pass)",
+      "stage": "experiment",
+      "status": "done",
+      "completed_at": "2026-07-06"
+    }
+  ]
+}

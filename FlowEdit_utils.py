@@ -345,7 +345,12 @@ def FlowEditFLUX(pipe,
     state_projector: Optional[Callable[[torch.Tensor, float], torch.Tensor]] = None,
     commit_index: Optional[int] = None,
     resume: Optional[dict] = None,
-    repaint: Optional[dict] = None,):
+    repaint: Optional[dict] = None,
+    warped_noise=None,
+    endpoint_guidance_fn: Optional[Callable] = None,
+    step_probe: Optional[Callable] = None,
+    phase_lock: Optional[Callable] = None,
+    state_filter: Optional[Callable] = None,):
 
     device = x_src.device
     orig_height, orig_width = x_src.shape[2]*pipe.vae_scale_factor//2, x_src.shape[3]*pipe.vae_scale_factor//2
@@ -363,6 +368,15 @@ def FlowEditFLUX(pipe,
     x_src, latent_src_image_ids = pipe.prepare_latents(batch_size= x_src.shape[0], num_channels_latents=num_channels_latents, height=orig_height, width=orig_width, dtype=x_src.dtype, device=x_src.device, generator=None,latents=x_src)
     x_src_packed = pipe._pack_latents(x_src, x_src.shape[0], num_channels_latents, x_src.shape[2], x_src.shape[3])
     latent_tar_image_ids = latent_src_image_ids
+    latent_h, latent_w = x_src.shape[2], x_src.shape[3]
+
+    def _draw_forward_noise():
+        # N0 (plan §3i): geometry-consistent warped noise replaces the shared CRN draw
+        # per active step / MC sample. Sampled in the spatial latent domain, then packed.
+        if warped_noise is not None and getattr(warped_noise, "enabled", False):
+            spatial = warped_noise.sample_spatial(num_channels_latents, device, x_src_packed.dtype)
+            return pipe._pack_latents(spatial, spatial.shape[0], num_channels_latents, latent_h, latent_w)
+        return _randn_like_views(x_src_packed, shared_noise)
 
     # 5. Prepare timesteps
     sigmas = np.linspace(1.0, 1 / T_steps, T_steps)
@@ -465,7 +479,7 @@ def FlowEditFLUX(pipe,
             for k in range(n_avg):
                                     
 
-                fwd_noise = _randn_like_views(x_src_packed, shared_noise)
+                fwd_noise = _draw_forward_noise()
                 
                 zt_src = (1-t_i)*x_src_packed + (t_i)*fwd_noise
 
@@ -550,6 +564,14 @@ def FlowEditFLUX(pipe,
                             ),
                             t=t,
                         )
+                if endpoint_guidance_fn is not None:
+                    target_velocity = endpoint_guidance_fn(
+                        pipe,
+                        zt_tar,
+                        target_velocity,
+                        t_i,
+                        progress_by_step[i]
+                    )
                 delta = target_velocity - source_velocity
                 V_delta_avg += delta / n_avg
                 if candidate_fields is not None:
@@ -579,6 +601,31 @@ def FlowEditFLUX(pipe,
                     spatial_field.shape[1],
                     spatial_field.shape[2],
                     spatial_field.shape[3],
+                )
+
+            # Parameter-free geometry lock: project the editing velocity onto the phase-
+            # aligned (appearance) subspace of the pre-update latent per Fourier mode,
+            # removing the quadrature (structure-translating) component that causes pose /
+            # layout drift. No radius knob.
+            if phase_lock is not None:
+                lat_spatial = pipe._unpack_latents(zt_edit, orig_height, orig_width, pipe.vae_scale_factor)
+                vel_spatial = pipe._unpack_latents(V_delta_avg, orig_height, orig_width, pipe.vae_scale_factor)
+                vel_spatial = phase_lock(vel_spatial, lat_spatial, progress_by_step[i])
+                V_delta_avg = pipe._pack_latents(
+                    vel_spatial, vel_spatial.shape[0], vel_spatial.shape[1],
+                    vel_spatial.shape[2], vel_spatial.shape[3],
+                )
+
+            # Inert diagnostic hook: inspect the pre-update edit-state latent and the
+            # editing velocity (target-source) that is about to be applied. No-op when
+            # step_probe is None, so trajectories are bit-identical.
+            if step_probe is not None:
+                step_probe(
+                    i=i,
+                    progress=progress_by_step[i],
+                    sigma=float(t_i),
+                    latent=pipe._unpack_latents(zt_edit, orig_height, orig_width, pipe.vae_scale_factor),
+                    velocity=pipe._unpack_latents(V_delta_avg, orig_height, orig_width, pipe.vae_scale_factor),
                 )
 
             # propagate direct ODE
@@ -611,6 +658,19 @@ def FlowEditFLUX(pipe,
             if repaint is not None:
                 zt_edit = _apply_repaint(zt_edit, repaint["latent"], repaint["mask"])
 
+            # DTCWPT phase-lock (plan §3n): freeze the edit state's coarse structure phase to
+            # the source per local oriented subband (locks per-cell pose + grid layout);
+            # magnitude and the finest octave stay free. state_filter(appearance, structure, progress).
+            if state_filter is not None:
+                edit_spatial = pipe._unpack_latents(zt_edit, orig_height, orig_width, pipe.vae_scale_factor)
+                src_spatial = pipe._unpack_latents(x_src_packed, orig_height, orig_width, pipe.vae_scale_factor)
+                vel_spatial = pipe._unpack_latents(V_delta_avg, orig_height, orig_width, pipe.vae_scale_factor)
+                edit_spatial = state_filter(edit_spatial, src_spatial, vel_spatial, progress_by_step[i])
+                zt_edit = pipe._pack_latents(
+                    edit_spatial, edit_spatial.shape[0], edit_spatial.shape[1],
+                    edit_spatial.shape[2], edit_spatial.shape[3],
+                ).to(V_delta_avg.dtype)
+
             # best-of-K commitment checkpoint: stop and return deterministic state.
             if commit_index is not None and i == commit_index:
                 return {
@@ -627,7 +687,7 @@ def FlowEditFLUX(pipe,
 
             if i == T_steps-n_min:
                 # initialize SDEDIT-style generation phase
-                fwd_noise = _randn_like_views(x_src_packed, shared_noise)
+                fwd_noise = _draw_forward_noise()
                 xt_src = scale_noise(scheduler, x_src_packed, t, noise=fwd_noise)
                 xt_tar = zt_edit + xt_src - x_src_packed
                 

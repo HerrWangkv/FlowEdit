@@ -1,80 +1,58 @@
 # Project Truth
-_最后同步：2026-07-03T09:30:00+02:00_
+_最后同步：2026-07-06T16:35:00Z_
 
 ## 研究主题
-
-基于 FlowEdit 与 VGGT 几何约束的训练自由多视角一致图像编辑。
+基于 FlowEdit 与 VGGT 几何约束的训练自由多视角一致图像编辑
 
 ## 当前阶段
-
-experiment — canonical consensus 计划的**方法主体已冻结**（early-consensus，VGGT-only）；实例级 bear→lion 换物种被证明**不可达**（范式完备 + warp 精度无关），作为 documented limitation。下一步 = **泛化战役**（首次实证 in-scope 声明）。tasks.json 仍为空；真实进展见 experiment_ledger.md（顶部 W2 条目）。
+experiment — 总体进度：6/7 tasks.json 任务完成（G2.3 pending）；本轮新增 Survey S2 + 相位/注意力对应诊断（未登记为正式 task）
 
 ## 已确认决策
-
-- [~2026-06] 运行时几何改为 VGGT-only 联合预测（深度/相机/confidence），不用 GT 相机/光流。
-- 保留 FlowEdit 逐时间步差分速度场；`gamma=0`/`alpha=0` 必须精确退化为原始 FlowEdit（有单测）。
-- Anchor K/V、causal、semantic-gate、self-validate、temporal-prototype 全保留为消融基线。
-- [2026-07-02] 放弃 causal gamma 标定 → **canonical state-space consensus**：直接参数化 warp-consistent 子空间（canonical 低频编辑场），约束对象改为积累状态位移 D=z−z₀，只剩 α + LP 半径两个旋钮。
-- [2026-07-02] Stage A 复盘：FG-Mode 未达标病因是**约束图断裂**（覆盖率双峰），非机制弱 → 新增 §2b 多 chart 连通覆盖。
-- [2026-07-02] **B0 撤销 A′ 成功**：A′ 数字是 solver 假象；修复（lumped 预条件 + ε=1e-2）后收敛多 chart CLIP-Dir 0.1699 ≡ symmetric——**源域共识 Pareto 前沿对重参数化不变**。主判据升级为"前沿逃逸证书"（CLIP-Dir≥0.2025 ∧ FG-Mode≥0.83 ∧ Edit-Ph≤0.095）。
-- [2026-07-02] B1 目标域几何刷新失败于 **basin trap**；因果链指向共识**时机**非刷新机制 → 打 B2 时序反转（先逃逸后共识）+ Stage C。
-- [2026-07-02] **B2 t=0.2 严格 Pareto 支配 causal**，但证书仅差 Edit-Ph 0.0008；Stage C best-of-K 无选择信号（模式分裂在视角内非轨迹间）。
-- [2026-07-03] **B2.1**：seed 稳健性证明 0.0008 差距不在噪声带（Edit-Ph 全 seed >0.095）；有界修正 3 变体中 **early-consensus（t_escape=0.15）胜出——全程首个过三轴证书的配置**。
-- [2026-07-03] 用户目检指出证书有**实例级盲区**（FG-Mode 在"大型猫科石雕"饱和）→ 补 DINO-Inst + Lion-count 指标；B3（逃逸后 Anchor K/V）、B4（逃逸移植）、A0（视角 prompt）、B5（顺序 warp 补全）逐一攻实例一致性，**全部证伪**（六重证伪）。
-- [2026-07-03] **W0/W1/W2 warp 审计**：VGGT warp 在 trust 区内有 6–10px 结构性误差（RoMa 稠密真值确认，cycle 自洽低估 4–7 倍）；但 **W2 实测低通共识对该误差稳健**（换 RoMa 对应几乎不动结果）。
-- [2026-07-03] **方法冻结 = early-consensus（VGGT-only）**；RoMa 只做审计工具、不进方法栈。
+- 2026-07-06 DTCWPT 小波锁相经 J=5 复活并确立为主线 SOTA 正候选：WaveLock J=5，最优区间 c=0.03125~0.04，9/9 狮子逃逸，DINO-Inst=0.9040。小波局部对齐（空间定位+方向选择性）大幅超越全局 FFT。
+- 2026-07-06 **[本轮新增] FLUX 自身注意力是"语义对应"而非"几何对应"**——经 RoMa 几何 GT 定量证伪（详见风险项与 `.pipeline/docs/correspondence_results.md`）。这为"grid 给身份一致但不给位姿一致"的核心现象提供了因果解释。
+- 2026-07-04 C1 探针批准（bear 政策显式豁免）：ChordEdit 单步 + DINO-到-G1 身份目标。
+- 2026-07-04 G3.2 PASS 暂缓（Conductor 目检否决）；G3.3 前景位姿验证；反过拟合政策锁定（bear 场景 ~25 轮累积拟合，新 PASS 不再自动构成方法证据）。
+- 2026-07-04 G2（可微端点引导）整线归档：rotation 三轮不动，÷3 奖励代理与最终几何脱耦。
 
 ## 阶段进展摘要
 
 ### Survey
-- 复用 ChordEdit 的 warp-WLS/adjoint-CG/评估定义；FlowEdit/ChordEdit/Annealed MV/canonical 整理进 `docs/mv_flowedit_theory.md`（§12 canonical 推导）。W1 引入 RoMa（`romatch`）作为稠密对照匹配器。正式 literature bank 仍空。
+- **S1（2026-07-03）**：warp-free 多视角编辑文献（ChordEdit 8 篇），gap_matrix v1。
+- **S2（2026-07-06，本轮）**：注意力-对应 / 训练自由多视角编辑 / inversion-free flow + 频域分解 三方向。下载 28 篇 PDF + pdfminer OCR，literature_bank 新增 19 篇（总计 27）。产出 gap_matrix v2（`.pipeline/docs/gap_matrix.md`）。
+  - **核心 gap 确认开放**：无人用"冻结编辑器自身的注意力"作为免调参、单前向的跨视角对应场来给强语义重塑下的多视角编辑做位姿锁定。
+  - 最接近先例 **2511.22228**（Correspondence Guidance）用外部 RoMa + 反传引导 loss + 外观相似假设（禁止跨物种）；**2402.14792**（QNeRF）用自身 query 但需相机位姿 + 逐次 NeRF 优化；**2306.03881**（DIFT）证明冻结特征含对应但从未用于编辑。
 
 ### Ideation
-- 统一重构（§10.2 病根：源域几何一致性 ≠ 目标域语义一致性）：编辑 = canonical 低频位移场（跨视角硬一致、跨时间持久）+ 每视角自由高频。
-- 攻实例级一致性的两个范式均已穷尽：**联合演化+耦合**（平均/K-V广播/轨迹选择/盆地移植/conditioning）与**顺序补全**（B5，含 SoTA RoMa 对应）——都造不出一头连贯的狮子。
+- canonical 低频位移 + 每视角高频；两段式（grid 定身份 + native refinement）。
+- 频域协同解耦的小波相位锁相（WaveLock/WaveGate J=5）。
+- **[本轮] 注意力对应假说**：grid+FLUX 全局注意力已隐含跨视角对应 → 拟读出作位姿锁定场。**该假说已被本轮实验部分证伪**（FLUX 注意力语义≠几何）。
 
 ### Experiment
-- **方法冻结**：early-consensus（VGGT-only 几何 + 时序反转调度 α=[0,0.4,0.8,0.6,0.2,0] + t_escape=0.15 刷新 + 多 chart canonical 共识 ε=1e-2 lumped 预条件），清过原三轴前沿逃逸证书。
-- **限制结论（铁案）**：实例级跨视角 bear→lion 在 training-free FLUX 上不可达，两个范式 + SoTA 对应都失败；Lion-count 天花板 5–6/9，"一头连贯的狮子"不可得。声明范围收缩为 warp 一致/保形/外观编辑，bear→lion 作为标定失败边界的诊断案例。
-- 交付代码：`mvflow/canonical.py`（单/多 chart 投影器 + select_charts + transplant + blend_flow）、`FlowEdit_utils.py`（注入点 + per-view prompt + RePaint + best-of-K）、`run_script.py`、`run_sequential_completion.py`、`evaluate_edits.py`（6 指标）、`diagnose_coverage.py`、`diagnose_escape.py`、`diagnose_warp.py`、`roma_match.py`、`make_grid.py`；67 单测全过。
+- WaveLock J=5（c=0.03125~0.04）：9/9 狮子，DINO-Inst=0.9040 / FG-Mode=0.9303，牢固 SOTA。
+- 独立视角无约束编辑对照：9/9 逃逸但 3D 一致性崩溃（DINO-Inst=0.7513, FG-Mode=0.8197），确证 grid 约束必要性。
+- **[本轮] 对应诊断三连（`.pipeline/docs/correspondence_results.md`）**：
+  1. **VGGT 显式 warp ≈ RoMa GT**（PCK@.05=1.0，medEE 0.9–2.8%）——非弱环节；"6–10px 不精确"仅 ~1% 归一化。
+  2. **VGGT 特征 NN@L23 弱**（PCK@.05≈0.33–0.53），但**VGGT 注意力在中层 global block 13–15 强**（PCK@.05≈0.85，几何对应），末层 block 23 是弥散实例注意力。
+  3. **FLUX 自身联合注意力：语义对应**——block 18 视觉上"头→头"命中所有 9 视角，但对 RoMa 几何 GT 仅 PCK@.05≈0.25 且 **44–55% gross（>0.15）误差**，呈双峰（近侧正确 + 对侧 gross）= 左右镜像混叠。
 
 ### Publication
-- theory doc §12 canonical 推导完成；尚无论文结构。W0–W2 可写成"warp 精度是像素级传播瓶颈但低通共识对其稳健"一节；六重证伪 + 双范式 limitation 是核心叙事。
+暂无论文结构；theory §12 已完成（历史）。
 
 ## 当前最佳实验结果
-
-自建 `evaluate_edits.py`（6 指标），bear→stone-lion，9 views，seed 10：
-
-| 配置 | Ph↓ | Edit-Ph↓ | CLIP-Dir↑ | FG-Mode↑ | DINO-Inst↑ | Lion/9↑ |
-|---|---:|---:|---:|---:|---:|---:|
-| Symmetric（源域基线）| 0.0876 | 0.0881 | 0.1701 | 0.8564 | 0.8761 | 3/9 |
-| WP（收敛多 chart）| 0.0902 | 0.0906 | 0.1699 | 0.8514 | 0.8534 | 4/9 |
-| B2 t=0.2 | 0.0955 | 0.0958 | 0.2679 | 0.8410 | 0.8338 | 5/9 |
-| **early-consensus（冻结方法）** | 0.0922 | 0.0927 | **0.2349** | **0.8475** | **0.8346** | 5/9 |
-| B5-RoMa（顺序补全，证伪）| 0.0840 | 0.0843 | 0.2563 | 0.8213 | 0.7662 | 8/9\* |
-| W2（RoMa 共识，未升级）| 0.0932 | 0.0937 | 0.2535 | 0.8440 | 0.8381 | 5/9 |
-
-\* B5-RoMa Lion 8/9 过主判据但 DINO-Inst 0.766 败第二判据（8 头不同的狮子，非一头）。
-
-- **前沿逃逸证书**（CLIP-Dir≥0.2025 ∧ FG-Mode≥0.83 ∧ Edit-Ph≤0.095）：early-consensus seed 10 通过（首个）；但 B2.1 seed 稳健性显示 Edit-Ph 门槛在噪声带外。
-- **W0/W1 校正**：Ph/Edit-Ph 落在 ~0.084 warp 噪声地板内（±0.015 视为平手），以语义(CLIP-Dir/Lion-count) + 实例(DINO-Inst) 为准。
-- 顽固视角 {0,3,6,8}（欠定侧后视角），Lion-count 平台 5/9；实例身份是残余瓶颈。
+DINO-Inst = 0.9040（Grid_WaveLock J=5 c=0.03125，2026-07-06）；FG-Mode = 0.9303（c=0.04）；Lion = 9/9。
 
 ## 方向调整记录
-
 - [~2026-06] 光流+GT geometry → VGGT-only。
-- [2026-07-02] gamma 标定 → canonical state-space consensus 三阶段计划。
-- [2026-07-02] Stage A 复盘 → §2b 多 chart（A′）；B0 撤销 A′ 成功 → Stage B 唯一出路。
-- [2026-07-02] B1 basin trap → B2 时序反转 + Stage C。
-- [2026-07-03] 证书实例级盲区 → 补 DINO/Lion 指标 + B3/B4/A0/B5 攻实例一致性（全证伪）。
-- [2026-07-03] W0 warp 审计 → W1 目检修正（B5 降级"混杂"）→ W1 RoMa 重测（证伪硬化）→ W2 共识稳健性实测 → **方法冻结 VGGT-only**。
+- [2026-07-03] 单场 native 双范式穷尽 → 两段式（grid 定身份 + native refinement）。
+- [2026-07-04] Stage 2 三路线全负 → bear 线一度终止转论文。
+- [2026-07-06] VelHP 重开 bear 线，验证 9/9 连贯狮子。
+- [2026-07-06] DTCWPT 小波锁相 J→5 突破低频死锁，斩获 SOTA（9/9, DINO-Inst=0.904）。
+- [2026-07-06] 顶会新颖性再审 → Survey S2 + 注意力对应假说。
+- [2026-07-06] **注意力对应假说部分证伪**：FLUX 注意力=语义（含左右混叠），不能单独作几何位姿锁；VGGT 显式 warp 才是几何准确源。方向收敛为"语义/几何分离的诊断 + 注入廉价几何对应或结构性相位锁"。
 
 ## 风险 / 阻塞项
-
-- **核心 limitation 已定案**：实例级 bear→lion 不可达（training-free FLUX，双范式）；这是结论不是阻塞。
-- **泛化性未验证**：全部结论单场景/单 seed/单 target；泛化战役是下一步的核心。
-- **Ph/Edit-Ph 不可靠**：骑在 6–10px warp 噪声地板上，只做平手判断，勿用于方法排序。
-- trust gate 用 cycle 自洽（≠对应准确性），认证了 6–10px 偏差的 warp；若未来 warp 精度成为 load-bearing 需重校。
-- 自建 evaluator 的 CLIP/DINO 尺度与旧脚本不同，只在同一 evaluator 内相对比较。
-- tasks.json 仍为空；结构化任务树未建（进展全靠 ledger 追踪）。
-- RoMa 依赖（torch 2.12/numpy 2）与主栈冲突，必须走隔离匹配进程 `/app/.romadeps` + cache，不得污染主容器。
+- **核心学术定位待定（决策点）**：注意力对应的"最优雅版本"（用编辑器自身注意力做位姿锁）已被证伪——FLUX 注意力语义化、镜像混叠，直接用会锁到错误对应甚至诱发 180°/左右翻转。两条自洽路线待选：
+  1. **注入廉价几何对应**：VGGT 显式 warp（≈RoMa 精度、免外部 matcher、免反传）消歧 FLUX 语义注意力 → 修位姿同时保 FLUX 身份。
+  2. **结构性位姿锁（WaveLock 故事，现已被解释清楚为何必要）**：相位锁免对应地强制每 cell 朝向/位置，绕开混叠；J=5 SOTA 是其有效性证据，本轮诊断补上了"为何需要"的因果链。
+- 用户不倾向"两段式像素空间 Composite 后处理"与新增手工超参；要求单前向 ODE 内、Parameter-free 地解耦"语义重塑"与"3D 几何一致性"。
+- bear 单场景累积拟合 ~25 轮；任何新方法主张须冻结管线跨 2–3 新场景复现方成立。

@@ -1,60 +1,36 @@
 # Execution Context
-_最后同步：2026-07-03T09:30:00+02:00_
+_最后同步：2026-07-06T16:35:00Z_
 
 ## 当前任务
 
-**ID:** 待分配（tasks.json 为空）
-**标题:** 泛化战役 kickoff（方法已冻结）
-**状态:** 待分配 / 待 Conductor kickoff
+**ID:** 待分配（本轮为探针/诊断，未建正式 task）
+**标题:** grid 编辑的跨视角对应诊断——语义 vs 几何，及其对位姿锁定路线的裁定
+**状态:** 待分配（等待学术定位决策：几何注入 vs 结构性相位锁）
 **详细说明:**
-方法主体在 W2 冻结 = **early-consensus（VGGT-only）**：时序反转调度 α=[0,0.4,0.8,0.6,0.2,0]、t_escape=0.15 几何刷新、多 chart canonical 共识（ε=1e-2 lumped 预条件、LP 半径 0.25）。清过原三轴前沿逃逸证书。**不含** RoMa/transplant/AnchorKV/best-of-K。
+量化"编辑器自身注意力能否作跨视角几何对应场"。已完成 VGGT（特征/显式warp/注意力）与 FLUX（联合注意力）对 RoMa 几何 GT 的对应精度诊断，结论：FLUX 注意力是语义对应（左右镜像混叠、~50% gross），不能单独作几何位姿锁；VGGT 显式 warp 才是几何准确源。下一步待用户定调后转入方法原型或论文 motivation。
 
-下一步（per plan）：**泛化战役** — 首次实证 in-scope 声明（warp 一致/保形/外观编辑），用这套冻结配置。规模（标准 54 / 探路 4 / 全量 81 runs）到 kickoff 时与 Conductor 一起定。**避开实例级换物种**（bear→lion 已证不可达，作为 documented limitation）。
-
-## 决策树（本轮实验，已完成）
-
-```text
-目标：同时获得 prompt coherence 与跨视角一致性
-├── （已否决）软惩罚图加权：gamma/degree-norm/causal-ρτ/semantic gate/self-validate
-│   └── 共同病根（§10.2）：源域几何 ≠ 目标域语义
-└── canonical state-space consensus
-    ├── Stage A/A′ [完成]：单/多 chart；B0 撤销 A′ 成功 → 收敛多 chart ≡ symmetric
-    ├── Stage B（B1 目标域刷新）[证伪]：basin trap，源盆地钉死
-    ├── B2 时序反转 [Pareto 支配 causal，证书差 Edit-Ph 0.0008]
-    ├── B2.1 [完成]：seed 稳健证明差距在噪声带外；
-    │   └── early-consensus 变体胜出 → **全程首个过三轴证书 → 冻结候选**
-    ├── Stage C best-of-K [无选择信号]：模式分裂在视角内非轨迹间
-    └── 实例级攻坚（补 DINO-Inst + Lion-count 后）：
-        ├── B3 逃逸后 Anchor K/V [证伪]
-        ├── B4 逃逸移植/盆地初始化 [证伪]
-        ├── A0 视角 prompt [证伪，<8/9]
-        ├── B5 顺序 warp 补全（RePaint 式）[证伪，含 SoTA RoMa 对应]
-        └── W0/W1/W2 warp 审计 → 低通共识对 6–10px warp 稳健 → **VGGT-only 冻结**
-```
-
-**六重证伪**：实例级 bear→lion 经 symmetric-average / Anchor-K/V-broadcast(B3) / trajectory-selection(Stage C) / basin-init-transport(B4) / conditioning(A0) / sequential-warp-completion(B5) 均不可达。
+## 决策树（本轮实验）
+- **对应来源三分**：几何（VGGT 显式 warp ≈ RoMa，PCK@.05=1.0）／几何隐含（VGGT 注意力 mid-block 13–15，PCK@.05≈0.85）／语义（FLUX 联合注意力 block 18，PCK@.05≈0.25 且 44–55% gross）。
+- **层深依赖相反**：VGGT 对应在中层 global block（geometry encoder 在任务头前解出对应）；FLUX 对应最"清晰"在末层 double block 18，但只是语义清晰、几何不准（generative denoiser 末层固化语义）。
+- **可视化读法**：单一共享色标 + alpha 会误导（block 23 看似头部局部实为弥散实例注意力）；须用 `--pernorm`（逐视角归一 + argmax 峰标记）或直接对 RoMa GT 做 argmax-EE/PCK。
+- **裁定**：编辑器自身注意力做几何位姿锁 → 证伪。位姿一致性须外源几何（VGGT warp/RoMa）或结构约束（相位锁）。
 
 ## 最终评估配置
-
-- Backbone：`black-forest-labs/FLUX.1-dev`，FP16。Docker `mv-flowedit:latest`，GPU（用前 `nvidia-smi`），HF 缓存 `/storage_local/kwang/hf_cache`，**不加 HF_HUB_OFFLINE**。
-- FlowEdit：`T_steps=28`、`n_avg=1`、`n_min=0`、`n_max=24`、seed `10`。Guidance：source `1.5`、target `5.5`。
-- Geometry：VGGT-1B，`518×518` joint prediction。
-- **冻结方法配置**：`MV_FLUX_canonical_b21_earlyconsensus_exp.yaml`。`mv_canonical`：charts auto / max 4 / min_coverage 0.85 / min_link 0.05；`alpha_schedule [0.0,0.4,0.8,0.6,0.2,0.0]`；`radius_schedule [0.25]`；`eps 1e-2`；`geometry_refresh_at [0.15]`。
-- 注入点：`FlowEditFLUX` Euler 更新**之后**，对积累位移 D=z_k−z₀ 做 canonical 修正（`state_projector`，空间 unpack→修正→repack）。
-- Metrics：`evaluate_edits.py` 6 指标（Ph/Edit-Ph/CLIP-Dir/FG-Mode + DINO-Inst(`facebook/dinov2-base` FG patch pairwise cos) + Lion-count(CLIP zero-shot lion vs bear statue /9)）；CLIP=`openai/clip-vit-large-patch14`，eval 736×992；`make_grid.py` 出对比图。
-- **诊断/审计工具（不进方法栈）**：`diagnose_coverage.py`、`diagnose_escape.py`、`diagnose_warp.py`（W0/W1）、`roma_match.py`（隔离 `/app/.romadeps`，dump .pt 到 `.pipeline/roma_cache`）、`run_sequential_completion.py`（B5 驱动）。
+- **SOTA grid（WaveLock J=5）**：
+  `docker run --gpus '"device=2"' --rm -v /storage_local/kwang/repos/mv-flowedit:/app -v /storage_local/kwang/repos/PPD-examples:/ppd -v /storage_local/kwang/hf_cache:/hf_cache -e HF_HOME=/hf_cache -e PPD_EXAMPLES_PATH=/ppd -w /app mv-flowedit-wave python run_script.py --exp_yaml MV_FLUX_grid_wavelock_exp.yaml --wavelet-cutoff 0.03125 --seed 40 --device_number 0`（YAML 内 `J: 5`）。
+- **对应诊断（本轮）**（GPU 现全空闲，device=0）：
+  - VGGT：`... mv-flowedit-wave python diagnose_correspondence_batch.py --pairs 4-3,0-4,0-6`；`python diagnose_attention_correspondence.py --pairs 4-3,0-4,0-6`
+  - FLUX：`... -v /storage_local/kwang/hf_cache:/hf_cache -e HF_HOME=/hf_cache python visualize_flux_attention.py --m 0 --blocks 3 6 9 12 15 18`；`python diagnose_flux_attention_correspondence.py --pairs 4-3,0-4,0-6`
+  - 图输出：`.pipeline/docs/vggt_attn/`、`.pipeline/docs/flux_attn/`（容器以 root 建目录）。
 
 ## 上下文积累诊断
-
-- 复用现成原语：`mvflow/wls.py` `_warp`/`_warp_adjoint`、`mvflow/geometry.py` `_flow_between`/`build_edges`、`mvflow/frequency.py` `lowpass_fft`。
-- **K=1 逐位一致**：多 chart 安全除法 β=S/T、`clamp(S,1)=S`、`x*1.0=x` 全 IEEE-exact → K=1 与 `CanonicalStateProjector` 逐位相同（`torch.equal` 单测）。`blend_flow` 在 cert 全 ≤thr 时返回 VGGT 逐位一致（单测）。改这些块务必保持该性质。
-- **指标口径**：FG-Mode 在"大型猫科石雕"饱和/反转（越像熊反而越高）→ 实例级只信 Lion-count（诚实计量，平台 5/9）+ DINO-Inst（逃逸配置 < 源）。Ph/Edit-Ph 骑在 ~0.084 warp 噪声地板，只做 ±0.015 平手判断，勿用于方法排序。
-- **warp 事实**：VGGT warp cycle 自洽 ~1px 但 SIFT/RoMa 真实对应误差 6–10px，低估 4–7 倍，结构性、集中在深度边；W2 实测低通共识（LP 半径 0.25，波长 ~8 latent px）对其稳健。
-- **运行环境坑**：无 conda env 有完整栈；单测用 `~/miniconda3/envs/pwm/bin/python`（`python -m unittest tests.test_mvflow`，67 测试）或 Docker 内 unittest（容器无 pytest）；全量/评估必须 Docker。输出目录容器 root 所有 → grid 也在容器内跑。
-- **RoMa 隔离**：deps（torch 2.12/numpy 2）会破坏主栈（numpy<2/torch 2.5）→ 装在 `/app/.romadeps`，`roma_outdoor(use_custom_corr=False, symmetric=False)`，作为独立匹配 pass dump .pt，主容器消费。
-- 认知偏差：全图 Ph 被背景主导；单场景/单 seed/单 target 结论不能当一般规律；"一致性提高"可能只是"一致的熊"。
-- 执行纪律：每 part 完成即更新 experiment_ledger 再继续；指标回退如实记录；GPU 用前 `nvidia-smi`；不改旧 yaml，新方法走新 yaml + 新开关；不进调参循环。
+- **HF cache 必须挂 `/storage_local/kwang/hf_cache` 为 HF_HOME**；FLUX.1-dev 是 gated repo。
+- **`.pipeline/correspondence` 被容器建为 root 属主**，本地写入受阻；结果文档改写到 `.pipeline/docs/`（kwang 属主）。
+- **FLUX 注意力 hook 陷阱**：自定义 processor 必须是**类**且 `__call__` 显式声明 `image_rotary_emb=None`，否则 diffusers 按签名过滤掉 `image_rotary_emb`，RoPE 被静默丢弃（自查症状：self-cell mass 异常偏低、结果无意义）。`apply_rope` 在 `diffusers.models.attention_processor`（非 transformer_flux）。
+- **FLUX 几何常量**：`vae_scale_factor=16`；grid 1488×1104 → 潜在 138×186 → token 网格 69×93，每 cell 23×31 token；文本 512 token 在联合序列前段。`orig_h = x0.shape[2]*vae_scale_factor//2`。
+- **VGGT aggregator**：输出 24 元 list，非 None 于 block [4,11,17,23]，各 (B,S,1374,C)，patch_start_idx=5 → 37×37 patch；global attention 在 (B, S·P, C) 上做，query token in frame m 可 attend 全帧。
+- **RoMa GT**：`.pipeline/roma_cache/roma_{m}_{n}.pt`，flow(2,H,W) m→n，eval_size≈(736,992)，与 cell 长宽比一致，归一化坐标可直接比对。
+- **独立视角编辑的局限**：DINO-Inst=0.7513、FG-Mode=0.8197，3D 一致性崩溃，反证 grid 约束必要。
 
 ## 待处理的 Agent 反馈
-
-- 无（agent_handoff.md 为空）。
+无未处理交接。agent_handoff.md 已记录本轮 Survey S2 与对应诊断三连的完整结论与 TODO（镜像位置加固、FLUX 逐 block PCK 全扫、part-specificity、sigma 鲁棒性）。

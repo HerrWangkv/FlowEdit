@@ -1,0 +1,24 @@
+{
+  "source": "arxiv",
+  "title": "SAM-Flow: Source-Anchored Masked Flow for Training-Free Image Editing",
+  "authors": [
+    "Haowang Cui",
+    "Rui Chen",
+    "Tao Luo",
+    "Tao Guo",
+    "Zheng Qin",
+    "Jiaze Wang"
+  ],
+  "abstract": "Training-free image editing has recently attracted increasing attention due to its ability to modify real images using powerful pre-trained diffusion and flow-matching models without additional training. However, existing inversion-based and differential-flow-based methods usually perform global latent transport, which inevitably propagates editing effects to non-target regions and leads to background leakage. To address this problem, we propose SAM-Flow, a source-anchored masked flow framework for localized training-free image editing. Instead of updating the whole latent representation, SAM-Flow first uses a scout image and token-grounded attention maps to localize the editable semantic regions. It then applies differential velocity updates only within these regions, while anchoring the remaining areas to the source-image latent trajectory. To further improve spatial stability and boundary naturalness, we introduce a time-varying source-anchored projection mechanism with dynamic soft masks, transition regions, and temporal mask accumulation. The proposed method is plug-and-play and can be integrated with mainstream flow-matching backbones such as Stable Diffusion 3 and FLUX without any fine-tuning. Extensive qualitative and quantitative experiments demonstrate that SAM-Flow achieves accurate semantic editing while significantly improving background preservation, providing a simple and general localized editing paradigm for training-free image editing. Code is available at: https://github.com/chwbob/Sam-Flow.",
+  "year": 2026,
+  "published": "2026-06-04T14:36:19Z",
+  "landing_page": "https://arxiv.org/abs/2606.06228v1",
+  "pdf_url": "https://arxiv.org/pdf/2606.06228v1.pdf",
+  "doi": null,
+  "arxiv_id": "2606.06228v1",
+  "venue": "arXiv",
+  "rank": 10,
+  "paper_slug": "2606-06228v1-2026-sam-flow-source-anchored-masked-flow-for-training-free-image-e",
+  "local_pdf_path": "/storage_local/kwang/repos/mv-flowedit/.pipeline/literature/attn-corr-mv-edit/papers/2606-06228v1-2026-sam-flow-source-anchored-masked-flow-for-training-free-image-e/paper.pdf",
+  "pdf_status": "downloaded"
+}

@@ -1,0 +1,108 @@
+=== Grid_VelHP_P1_FLUX ===
+
+==========
+== CUDA ==
+==========
+
+CUDA Version 12.1.1
+
+Container image Copyright (c) 2016-2023, NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+
+This container image and its contents are governed by the NVIDIA Deep Learning Container License.
+By pulling and using the container, you accept the terms and conditions of this license:
+https://developer.nvidia.com/ngc/nvidia-deep-learning-container-license
+
+A copy of this license is made available in this container at /NGC-DL-CONTAINER-LICENSE for your convenience.
+
+edited grid: outputs/Grid_VelHP_P1_FLUX/FLUX/src_grid_bear_3x3/tar_0/output_T_steps_28_n_avg_1_cfg_enc_1.5_cfg_dec5.5_n_min_0_n_max_24_seed10.png
+source 3x3, edited 3x3 (9 tiles) upsampled to (736, 992); anchor DINO-Inst(source)≈0.8876
+/opt/conda/lib/python3.11/site-packages/transformers/tokenization_utils_base.py:1601: FutureWarning: `clean_up_tokenization_spaces` was not set. It will be set to `True` by default. This behavior will be depracted in transformers v4.45, and will be then set to `False` by default. For more details check this issue: https://github.com/huggingface/transformers/issues/31884
+  warnings.warn(
+Variant                                  CLIP-Dir FG-Mode DINO-Inst  Lion/9
+---------------------------------------------------------------------------
+SOURCE crops (scale anchor)                0.0000  1.0000    0.8877    1/9
+    per-tile lion: b b b b b L b b b
+    scale-anchor DINO-Inst(source crops)=0.8877 vs full-res 0.8876; COMPARABLE
+G0 grid edit (9 crops)                    -0.0145  0.9105    0.8700    0/9
+    per-tile lion: b b b b b b b b b
+=== Grid_VelHP_P1_FLUX_r0.03 ===
+
+==========
+== CUDA ==
+==========
+
+CUDA Version 12.1.1
+
+Container image Copyright (c) 2016-2023, NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+
+This container image and its contents are governed by the NVIDIA Deep Learning Container License.
+By pulling and using the container, you accept the terms and conditions of this license:
+https://developer.nvidia.com/ngc/nvidia-deep-learning-container-license
+
+A copy of this license is made available in this container at /NGC-DL-CONTAINER-LICENSE for your convenience.
+
+edited grid: outputs/Grid_VelHP_P1_FLUX_r0.03/FLUX/src_grid_bear_3x3/tar_0/output_T_steps_28_n_avg_1_cfg_enc_1.5_cfg_dec5.5_n_min_0_n_max_24_seed10.png
+source 3x3, edited 3x3 (9 tiles) upsampled to (736, 992); anchor DINO-Inst(source)≈0.8876
+/opt/conda/lib/python3.11/site-packages/transformers/tokenization_utils_base.py:1601: FutureWarning: `clean_up_tokenization_spaces` was not set. It will be set to `True` by default. This behavior will be depracted in transformers v4.45, and will be then set to `False` by default. For more details check this issue: https://github.com/huggingface/transformers/issues/31884
+  warnings.warn(
+Variant                                  CLIP-Dir FG-Mode DINO-Inst  Lion/9
+---------------------------------------------------------------------------
+SOURCE crops (scale anchor)                0.0000  1.0000    0.8877    1/9
+    per-tile lion: b b b b b L b b b
+    scale-anchor DINO-Inst(source crops)=0.8877 vs full-res 0.8876; COMPARABLE
+G0 grid edit (9 crops)                     0.2346  0.9049    0.8816    5/9
+    per-tile lion: b b L L L L L b b
+=== Grid_VelHP_P1_FLUX_r0.05 ===
+
+==========
+== CUDA ==
+==========
+
+CUDA Version 12.1.1
+
+Container image Copyright (c) 2016-2023, NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+
+This container image and its contents are governed by the NVIDIA Deep Learning Container License.
+By pulling and using the container, you accept the terms and conditions of this license:
+https://developer.nvidia.com/ngc/nvidia-deep-learning-container-license
+
+A copy of this license is made available in this container at /NGC-DL-CONTAINER-LICENSE for your convenience.
+
+edited grid: outputs/Grid_VelHP_P1_FLUX_r0.05/FLUX/src_grid_bear_3x3/tar_0/output_T_steps_28_n_avg_1_cfg_enc_1.5_cfg_dec5.5_n_min_0_n_max_24_seed10.png
+source 3x3, edited 3x3 (9 tiles) upsampled to (736, 992); anchor DINO-Inst(source)≈0.8876
+/opt/conda/lib/python3.11/site-packages/transformers/tokenization_utils_base.py:1601: FutureWarning: `clean_up_tokenization_spaces` was not set. It will be set to `True` by default. This behavior will be depracted in transformers v4.45, and will be then set to `False` by default. For more details check this issue: https://github.com/huggingface/transformers/issues/31884
+  warnings.warn(
+Variant                                  CLIP-Dir FG-Mode DINO-Inst  Lion/9
+---------------------------------------------------------------------------
+SOURCE crops (scale anchor)                0.0000  1.0000    0.8877    1/9
+    per-tile lion: b b b b b L b b b
+    scale-anchor DINO-Inst(source crops)=0.8877 vs full-res 0.8876; COMPARABLE
+G0 grid edit (9 crops)                     0.0589  0.9161    0.8786    0/9
+    per-tile lion: b b b b b b b b b
+=== Grid_VelHP_P1_FLUX_r0.08 ===
+
+==========
+== CUDA ==
+==========
+
+CUDA Version 12.1.1
+
+Container image Copyright (c) 2016-2023, NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+
+This container image and its contents are governed by the NVIDIA Deep Learning Container License.
+By pulling and using the container, you accept the terms and conditions of this license:
+https://developer.nvidia.com/ngc/nvidia-deep-learning-container-license
+
+A copy of this license is made available in this container at /NGC-DL-CONTAINER-LICENSE for your convenience.
+
+edited grid: outputs/Grid_VelHP_P1_FLUX_r0.08/FLUX/src_grid_bear_3x3/tar_0/output_T_steps_28_n_avg_1_cfg_enc_1.5_cfg_dec5.5_n_min_0_n_max_24_seed10.png
+source 3x3, edited 3x3 (9 tiles) upsampled to (736, 992); anchor DINO-Inst(source)≈0.8876
+/opt/conda/lib/python3.11/site-packages/transformers/tokenization_utils_base.py:1601: FutureWarning: `clean_up_tokenization_spaces` was not set. It will be set to `True` by default. This behavior will be depracted in transformers v4.45, and will be then set to `False` by default. For more details check this issue: https://github.com/huggingface/transformers/issues/31884
+  warnings.warn(
+Variant                                  CLIP-Dir FG-Mode DINO-Inst  Lion/9
+---------------------------------------------------------------------------
+SOURCE crops (scale anchor)                0.0000  1.0000    0.8877    1/9
+    per-tile lion: b b b b b L b b b
+    scale-anchor DINO-Inst(source crops)=0.8877 vs full-res 0.8876; COMPARABLE
+G0 grid edit (9 crops)                     0.0937  0.9200    0.8826    0/9
+    per-tile lion: b b b b b b b b b

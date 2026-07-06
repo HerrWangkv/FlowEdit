@@ -1,0 +1,24 @@
+
+==========
+== CUDA ==
+==========
+
+CUDA Version 12.1.1
+
+Container image Copyright (c) 2016-2023, NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+
+This container image and its contents are governed by the NVIDIA Deep Learning Container License.
+By pulling and using the container, you accept the terms and conditions of this license:
+https://developer.nvidia.com/ngc/nvidia-deep-learning-container-license
+
+A copy of this license is made available in this container at /NGC-DL-CONTAINER-LICENSE for your convenience.
+
+Loading pipeline components...:   0%|          | 0/7 [00:00<?, ?it/s]Loading pipeline components...:  14%|█▍        | 1/7 [00:13<01:23, 13.99s/it]
+Loading checkpoint shards:   0%|          | 0/2 [00:00<?, ?it/s][A
+Loading checkpoint shards:  50%|█████     | 1/2 [00:02<00:02,  2.36s/it][A
+Loading checkpoint shards: 100%|██████████| 2/2 [00:04<00:00,  2.31s/it][ALoading checkpoint shards: 100%|██████████| 2/2 [00:04<00:00,  2.32s/it]
+Loading pipeline components...:  29%|██▊       | 2/7 [00:18<00:42,  8.55s/it]Loading pipeline components...:  43%|████▎     | 3/7 [00:18<00:18,  4.69s/it]You set `add_prefix_space`. The tokenizer needs to be converted from the slow tokenizers
+Loading pipeline components...:  57%|█████▋    | 4/7 [00:19<00:08,  2.99s/it]Loading pipeline components...:  71%|███████▏  | 5/7 [00:20<00:04,  2.42s/it]Loading pipeline components...:  86%|████████▌ | 6/7 [00:22<00:02,  2.26s/it]Loading pipeline components...: 100%|██████████| 7/7 [00:22<00:00,  3.22s/it]
+Wavelet phase-lock: DTCWPT freeze coarse structure phase to source (cutoff=0.5, J=4)
+0it [00:00, ?it/s]5it [00:04,  1.13it/s]6it [00:07,  1.37s/it]7it [00:10,  1.79s/it]8it [00:13,  2.12s/it]9it [00:16,  2.38s/it]10it [00:19,  2.58s/it]11it [00:23,  2.73s/it]12it [00:26,  2.85s/it]13it [00:29,  2.93s/it]14it [00:32,  2.99s/it]15it [00:35,  3.04s/it]16it [00:38,  3.07s/it]17it [00:41,  3.10s/it]18it [00:45,  3.13s/it]19it [00:48,  3.14s/it]20it [00:51,  3.15s/it]21it [00:54,  3.17s/it]22it [00:57,  3.18s/it]23it [01:01,  3.18s/it]24it [01:04,  3.19s/it]25it [01:07,  3.20s/it]26it [01:10,  3.19s/it]27it [01:13,  3.20s/it]28it [01:17,  3.21s/it]28it [01:17,  2.75s/it]
+Done

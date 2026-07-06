@@ -1,0 +1,17 @@
+# G3 composite-&-harmonize probe (Stage 2, non-guidance route).
+# Geometry from the source (background RePaint-frozen), identity from G1 (upsampled cells),
+# generative model harmonizes the foreground only. Two pre-registered strength arms.
+dataset_yaml: mv_edits_bear.yaml
+transforms: mv_data/in2n/bear/transforms.json
+seed: 10
+
+T_steps: 28
+tar_guidance_scale: 5.5
+g1_image_path: .pipeline/g1_seed10_edit.png
+
+# FG mask (reuse evaluate_edits/edit_masks defaults)
+edit_threshold: 0.08
+edit_dilation: 15
+
+# pre-registered strength arms (no third arm)
+strengths: [0.35, 0.55]

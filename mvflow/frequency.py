@@ -37,6 +37,31 @@ def highpass_fft(x: torch.Tensor, radius: float) -> torch.Tensor:
     return filtered.to(x.dtype)
 
 
+def phase_project_velocity(
+    velocity: torch.Tensor,
+    latent: torch.Tensor,
+    eps: float = 1e-8,
+) -> torch.Tensor:
+    """Keep the editing velocity's latent-aligned component per Fourier mode; drop quadrature.
+
+    For each spatial frequency ``f`` write ``V(f) = alpha(f) Z(f)`` with
+    ``alpha = V conj(Z) / |Z|^2``.  ``Re(alpha) Z`` is the in-phase / anti-phase component
+    (rescale or substitute existing structure -> appearance editing); ``i Im(alpha) Z`` is the
+    +/-90 degrees component (translate / rotate existing structure -> geometry/pose drift).
+    We return the real (phase-aligned) part only, which locks structure position while letting
+    appearance change.  Parameter-free -- ``eps`` only guards the division.  ``Re(alpha)`` is an
+    even function of ``f`` for real ``latent``/``velocity``, so the result is exactly real.
+    """
+    if velocity.shape != latent.shape:
+        raise ValueError(f"field shapes differ: {tuple(velocity.shape)} != {tuple(latent.shape)}")
+    Z = torch.fft.fft2(latent.float(), dim=(-2, -1))
+    V = torch.fft.fft2(velocity.float(), dim=(-2, -1))
+    alpha_real = ((V * Z.conj()).real) / (Z.real.square() + Z.imag.square() + eps)
+    V_parallel = alpha_real.to(Z.dtype) * Z
+    out = torch.fft.ifft2(V_parallel, dim=(-2, -1)).real
+    return out.to(velocity.dtype)
+
+
 def apply_lowfreq_residual(
     c: torch.Tensor,
     u_wls: torch.Tensor,

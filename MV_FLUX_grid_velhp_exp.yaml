@@ -1,0 +1,21 @@
+# Grid + high-frequency-only editing velocity (plan §3l).
+# Single-image FlowEdit over the 3x3 bear grid WITHOUT gutters/white borders
+# (G0_grid_bear.yaml -> G0_grid_source/grid_bear_3x3.png). Every step applies the
+# editing velocity V_delta = V_tar - V_src only at high frequencies: freqs <= radius
+# (Nyquist-normalized) are zeroed. The low-frequency edit is held at 0, so the coarse
+# cell lattice / layout cannot drift while texture (bear->lion) still changes.
+# Same G0 params (T=28, n_max=24, guidance 1.5/5.5), seed 10.
+- exp_name: "Grid_VelHP_P1_FLUX"
+  dataset_yaml: G0_grid_bear.yaml
+  model_type: "FLUX"
+  sampler_type: "FlowEditFLUX"
+  T_steps: 28
+  n_avg: 1
+  src_guidance_scale: 1.5
+  tar_guidance_scale: 5.5
+  n_min: 0
+  n_max: 24
+  seed: 10
+  velocity_highpass:
+    enabled: true
+    radius: 0.25

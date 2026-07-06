@@ -1,0 +1,14 @@
+# G0 (plan §3j) P1: standard single-image FLUX FlowEdit on the 3x3 grid. No VGGT /
+# consensus / any project mechanism — one single-image run. Same FLUX_exp.yaml param
+# family (T=28, n_max=24, guidance 1.5/5.5), seed 10.
+- exp_name: "G0_GridJointDrift_P1_FLUX"
+  dataset_yaml: G0_grid_bear.yaml
+  model_type: "FLUX"
+  sampler_type: "FlowEditFLUX"
+  T_steps: 28
+  n_avg: 1
+  src_guidance_scale: 1.5
+  tar_guidance_scale: 5.5
+  n_min: 0
+  n_max: 24
+  seed: 10

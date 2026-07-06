@@ -1,0 +1,31 @@
+# G2.1 camera/pose endpoint-guidance probe config (bounded, single run, no tuning).
+# Reduced resolution (downscale x2 -> ~496x368) + reduced steps (T=12, n_max=10) so the
+# graph through VAE-decode + VGGT/DINO fits and the probe is cheap. lambda=0 would be
+# exact stock FlowEdit; the driver runs a lambda=0 baseline (guidance off) + this lambda
+# in one invocation for a paired comparison. Frozen production YAMLs are untouched.
+dataset_yaml: mv_edits_bear.yaml
+transforms: mv_data/in2n/bear/transforms.json
+seed: 10
+
+# reduced trajectory
+probe_downscale: 3
+T_steps: 12
+n_avg: 1
+n_min: 0
+n_max: 10
+src_guidance_scale: 1.5
+tar_guidance_scale: 5.5
+
+# endpoint guidance (pre-registered probe values; not tuned)
+lambda_cam: 0.5
+lambda_spatial: 1.0
+lr: 0.1
+max_grad_norm: 1.0
+# guidance reward runs at 252px (VGGT/DINO): the joint 9-view VGGT grad graph must
+# co-reside with the FLUX transformer; attention memory is quadratic in tokens, so the
+# reward-space resolution is a proxy for the endpoint. Eval re-estimates VGGT at 518 on
+# the final decoded views, so this proxy does not affect the reported camera metric.
+guidance_image_size: 378
+decode_chunk: 1
+source_text: "a photo of a stone bear statue"
+target_text: "a photo of a stone lion statue"

@@ -1,0 +1,6 @@
+# Derived image: mv-flowedit runtime (FLUX/diffusers/mvflow) + DTCWT complex wavelets.
+# DTCWPT gives spatial-localized + directional (6 orientations) + complex-phase subbands,
+# which the global FFT lacks -- needed to separate the per-cell orientation flip from
+# genuine new-content creation (see .pipeline/velphase_compare forensics).
+FROM mv-flowedit:latest
+RUN pip install --no-input PyWavelets pytorch_wavelets==1.3.0 matplotlib

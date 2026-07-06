@@ -1,0 +1,29 @@
+# G2.2 identity-preserving native-resolution refinement config.
+# Runs at original resolution (downscale x1 -> ~992x736) with standard steps (T=28, n_max=24).
+# G1 identity reward acts as the anchor to preserve instance characteristics,
+# while camera pose guidance aligns views, and same-view spatial preservation prevents backgrounds from shifting.
+dataset_yaml: mv_edits_bear.yaml
+transforms: mv_data/in2n/bear/transforms.json
+seed: 10
+
+# standard trajectory
+probe_downscale: 1
+T_steps: 28
+n_avg: 1
+n_min: 0
+n_max: 24
+src_guidance_scale: 1.5
+tar_guidance_scale: 5.5
+
+# G1 identity and camera guidance rewards
+lambda_cam: 0.5
+lambda_spatial: 1.0
+lambda_identity: 1.0
+g1_image_path: .pipeline/g1_seed10_edit.png
+
+lr: 0.5
+max_grad_norm: 1.0
+guidance_image_size: 378
+decode_chunk: 1
+source_text: "a photo of a stone bear statue"
+target_text: "a photo of a stone lion statue"

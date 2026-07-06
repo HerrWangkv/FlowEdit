@@ -1,0 +1,83 @@
+{
+  "src_g1_anchor": 0.7709,
+  "selected_candidate_idx": [
+    3,
+    4,
+    6,
+    2,
+    1,
+    6,
+    4,
+    2,
+    0
+  ],
+  "gate": {
+    "orientation_violations": "<=1 (visual, see montage)",
+    "fg_warp_L1": 0.08,
+    "dino_inst": 0.845,
+    "lion_frac": 1.0,
+    "dG1": 0.052
+  },
+  "selected_certificate": {
+    "lion": 8,
+    "lion_flags": [
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      false,
+      true
+    ],
+    "dino_inst": 0.799,
+    "g1_anchor": 0.7644,
+    "dG1_anchor": -0.0065,
+    "rot": 0.3331,
+    "dist": 0.4314,
+    "spatial": 0.6326,
+    "fg_warp_L1": 0.1523
+  },
+  "certificate_bool_pre_orientation": {
+    "fg_warp_L1_pass": false,
+    "dino_inst_pass": false,
+    "lion_pass": false,
+    "dG1_pass": false
+  },
+  "A1_ref_cand0": {
+    "lion": 9,
+    "lion_flags": [
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true
+    ],
+    "dino_inst": 0.7689,
+    "g1_anchor": 0.6928,
+    "dG1_anchor": -0.0781,
+    "fg_warp_L1": 0.1577
+  },
+  "A2_minus_A1_dino_inst": 0.0301,
+  "A2_minus_A1_fg_warp_L1": -0.0054,
+  "controls": {
+    "source_floor_L1": 0.0502,
+    "early_consensus_L1": 0.0665
+  },
+  "mask_area": [
+    0.2398,
+    0.2372,
+    0.2585,
+    0.2584,
+    0.2234,
+    0.3777,
+    0.4212,
+    0.5014,
+    0.334
+  ]
+}

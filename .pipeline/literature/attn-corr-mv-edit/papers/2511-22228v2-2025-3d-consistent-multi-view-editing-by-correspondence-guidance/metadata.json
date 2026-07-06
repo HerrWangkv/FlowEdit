@@ -1,0 +1,23 @@
+{
+  "source": "arxiv",
+  "title": "3D-Consistent Multi-View Editing by Correspondence Guidance",
+  "authors": [
+    "Josef Bengtson",
+    "David Nilsson",
+    "Dong In Lee",
+    "Yaroslava Lochman",
+    "Fredrik Kahl"
+  ],
+  "abstract": "Recent advancements in diffusion and flow models have greatly improved text-based image editing, yet methods that edit images independently often produce geometrically and photometrically inconsistent results across different views of the same scene. Such inconsistencies are particularly problematic for editing of 3D representations such as NeRFs or Gaussian splat models. We propose a training-free guidance framework that enforces multi-view consistency during the image editing process. The key idea is that corresponding points should look similar after editing. To achieve this, we introduce a consistency loss that guides the denoising process toward coherent edits. The framework is flexible and can be combined with widely varying image editing methods, supporting both dense and sparse multi-view editing setups. Experimental results show that our approach significantly improves 3D consistency compared to existing multi-view editing methods. We also show that this increased consistency enables high-quality Gaussian splat editing with sharp details and strong fidelity to user-specified text prompts. Please refer to our project page for video results: https://3d-consistent-editing.github.io/",
+  "year": 2025,
+  "published": "2025-11-27T08:48:36Z",
+  "landing_page": "https://arxiv.org/abs/2511.22228v2",
+  "pdf_url": "https://arxiv.org/pdf/2511.22228v2.pdf",
+  "doi": null,
+  "arxiv_id": "2511.22228v2",
+  "venue": "arXiv",
+  "rank": 2,
+  "paper_slug": "2511-22228v2-2025-3d-consistent-multi-view-editing-by-correspondence-guidance",
+  "local_pdf_path": "/storage_local/kwang/repos/mv-flowedit/.pipeline/literature/attn-corr-mv-edit/papers/2511-22228v2-2025-3d-consistent-multi-view-editing-by-correspondence-guidance/paper.pdf",
+  "pdf_status": "downloaded"
+}

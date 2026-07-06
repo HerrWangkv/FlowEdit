@@ -1,0 +1,11 @@
+# G1 (plan §3k): gutter grid for layout-locking. Same 9 bear frames (view 0-8,
+# row-major), each cell 496x368 (WxH), separated by 16px white gutters + outer frame
+# (canvas 1552x1104... actually 1552x1168 WxH; latent 194x146). Prompt names the
+# borders so FLUX preserves the separators; RePaint then pins them to source.
+- name: grid_bear_3x3_gutter
+  input_img: G0_grid_source/grid_bear_3x3_gutter.png
+  source_prompt: "a 3x3 grid of nine photographs of a stone bear statue in a park, separated by thin white borders"
+  target_prompts:
+    - "a 3x3 grid of nine photographs of a stone lion statue in a park, separated by thin white borders"
+  target_codes:
+    - grid_stone_lion_gutter

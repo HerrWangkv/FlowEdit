@@ -1,0 +1,23 @@
+{
+  "source": "arxiv",
+  "title": "Coupling BM3D with directional wavelet packets for image denoising",
+  "authors": [
+    "Amir Averbuch",
+    "Pekka Neittaanmaki",
+    "Valery Zheludev",
+    "Moshe Salhov",
+    "Jonathan Hauser"
+  ],
+  "abstract": "The paper presents an image denoising algorithm by combining a method that is based on directional quasi-analytic wavelet packets (qWPs) with the popular BM3D algorithm. The qWPs and its corresponding transforms are designed in [1]. The denoising algorithm qWP (qWPdn) applies an adaptive localized soft thresholding to the transform coefficients using the Bivariate Shrinkage methodology. The combined method consists of several iterations of qWPdn and BM3D algorithms, where the output from one algorithm updates the input to the other (cross-boosting).The qWPdn and BM3D methods complement each other. The qWPdn capabilities to capture edges and fine texture patterns are coupled with utilizing the sparsity in real images and self-similarity of patches in the image that is inherent in the BM3D. The obtained results are quite competitive with the best state-of-the-art algorithms. We compare the performance of the combined methodology with the performances of cptTP-CTF6, DAS-2 algorithms, which use directional frames, and the BM3D algorithm. In the overwhelming majority of the experiments, the combined algorithm outperformed the above methods.",
+  "year": 2020,
+  "published": "2020-08-25T14:42:19Z",
+  "landing_page": "https://arxiv.org/abs/2008.11595v2",
+  "pdf_url": "https://arxiv.org/pdf/2008.11595v2.pdf",
+  "doi": null,
+  "arxiv_id": "2008.11595v2",
+  "venue": "arXiv",
+  "rank": 7,
+  "paper_slug": "2008-11595v2-2020-coupling-bm3d-with-directional-wavelet-packets-for-image-denoi",
+  "local_pdf_path": null,
+  "pdf_status": "failed: 404 Client Error: Not Found for url: https://arxiv.org/pdf/2008.11595v2"
+}

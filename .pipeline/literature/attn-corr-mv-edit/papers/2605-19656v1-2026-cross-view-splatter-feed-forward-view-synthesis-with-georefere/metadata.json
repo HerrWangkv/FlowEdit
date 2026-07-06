@@ -1,0 +1,27 @@
+{
+  "source": "arxiv",
+  "title": "Cross-View Splatter: Feed-Forward View Synthesis with Georeferenced Images",
+  "authors": [
+    "Matias Turkulainen",
+    "Akshay Krishnan",
+    "Filippo Aleotti",
+    "Mohamed Sayed",
+    "Guillermo Garcia-Hernando",
+    "Juho Kannala",
+    "Arno Solin",
+    "Gabriel Brostow",
+    "Daniyar Turmukhambetov"
+  ],
+  "abstract": "We present Cross-View Splatter, a feed-forward method that predicts pixel-aligned Gaussian splats for outdoor scenes captured at ground level AND by satellite. Faithful reconstructions require good camera coverage, but ground imagery is time-consuming and hard to capture at scale for large outdoor scenes. Fortunately, satellite imagery can provide a global geometric prior that is easy to access via public APIs. Cross-View Splatter fuses orthorectified satellite views with GPS-tagged ground photos to predict Gaussian splats in a unified 3D coordinate frame. By aligning ground and bird's-eye feature representations, our model improves scene coverage and novel-view synthesis, compared to ground imagery alone. We train on curated georeferenced datasets and paired satellite-terrain data, mined from open mapping services. We evaluate our method on a new benchmark for novel-view synthesis with georeferenced imagery allowing comparison to prior state-of-the-art methods. Our code and data preparation will be available at https://nianticspatial.github.io/cross-view-splatter/.",
+  "year": 2026,
+  "published": "2026-05-19T10:48:42Z",
+  "landing_page": "https://arxiv.org/abs/2605.19656v1",
+  "pdf_url": "https://arxiv.org/pdf/2605.19656v1.pdf",
+  "doi": null,
+  "arxiv_id": "2605.19656v1",
+  "venue": "arXiv",
+  "rank": 6,
+  "paper_slug": "2605-19656v1-2026-cross-view-splatter-feed-forward-view-synthesis-with-georefere",
+  "local_pdf_path": "/storage_local/kwang/repos/mv-flowedit/.pipeline/literature/attn-corr-mv-edit/papers/2605-19656v1-2026-cross-view-splatter-feed-forward-view-synthesis-with-georefere/paper.pdf",
+  "pdf_status": "downloaded"
+}

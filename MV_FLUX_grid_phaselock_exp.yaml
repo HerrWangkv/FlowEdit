@@ -1,0 +1,21 @@
+# Grid + parameter-free phase-lock velocity filter (plan §3m).
+# Single-image FlowEdit over the borderless 3x3 bear grid (G0_grid_bear.yaml ->
+# G0_grid_source/grid_bear_3x3.png). Each step projects the editing velocity
+# V_delta = V_tar - V_src onto the phase-aligned (in-phase/anti-phase) subspace of the
+# latent per Fourier mode, dropping the quadrature (+/-90-degrees) component that the
+# velphase diagnostic identified as pure structure translation/rotation (= pose/layout
+# drift, the seed-20 180-degree flips and seed-30 4x4 re-tile). No radius to tune.
+# Same G0 params (T=28, n_max=24, guidance 1.5/5.5).
+- exp_name: "Grid_PhaseLock_P1_FLUX"
+  dataset_yaml: G0_grid_bear.yaml
+  model_type: "FLUX"
+  sampler_type: "FlowEditFLUX"
+  T_steps: 28
+  n_avg: 1
+  src_guidance_scale: 1.5
+  tar_guidance_scale: 5.5
+  n_min: 0
+  n_max: 24
+  seed: 10
+  velocity_phase_lock:
+    enabled: true

@@ -1,0 +1,23 @@
+{
+  "source": "arxiv",
+  "title": "XoFTR: Cross-modal Feature Matching Transformer",
+  "authors": [
+    "Önder Tuzcuoğlu",
+    "Aybora Köksal",
+    "Buğra Sofu",
+    "Sinan Kalkan",
+    "A. Aydın Alatan"
+  ],
+  "abstract": "We introduce, XoFTR, a cross-modal cross-view method for local feature matching between thermal infrared (TIR) and visible images. Unlike visible images, TIR images are less susceptible to adverse lighting and weather conditions but present difficulties in matching due to significant texture and intensity differences. Current hand-crafted and learning-based methods for visible-TIR matching fall short in handling viewpoint, scale, and texture diversities. To address this, XoFTR incorporates masked image modeling pre-training and fine-tuning with pseudo-thermal image augmentation to handle the modality differences. Additionally, we introduce a refined matching pipeline that adjusts for scale discrepancies and enhances match reliability through sub-pixel level refinement. To validate our approach, we collect a comprehensive visible-thermal dataset, and show that our method outperforms existing methods on many benchmarks.",
+  "year": 2024,
+  "published": "2024-04-15T11:46:24Z",
+  "landing_page": "https://arxiv.org/abs/2404.09692v1",
+  "pdf_url": "https://arxiv.org/pdf/2404.09692v1.pdf",
+  "doi": null,
+  "arxiv_id": "2404.09692v1",
+  "venue": "arXiv",
+  "rank": 3,
+  "paper_slug": "2404-09692v1-2024-xoftr-cross-modal-feature-matching-transformer",
+  "local_pdf_path": "/storage_local/kwang/repos/mv-flowedit/.pipeline/literature/attn-corr-mv-edit/papers/2404-09692v1-2024-xoftr-cross-modal-feature-matching-transformer/paper.pdf",
+  "pdf_status": "downloaded"
+}

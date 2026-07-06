@@ -480,6 +480,122 @@ VGGT-only 简洁性得到辩护。两种结果都进论文。
    - 否则 → VGGT-only 稳健性实测确认，方法冻结，RoMa 不进方法栈。
 5. 之后无论结果，进入泛化战役（配置用本步胜者）。
 
+## 3i. N0 — 几何一致 warped noise（2026-07-03，Conductor 定向；新研究弧线开篇）
+
+### 战略背景
+
+泛化战役推迟（Conductor 决策：没有视觉成功的方法不值得泛化）。N0 是成功概率
+最高的未试机制：作用在盆地形成**之前**的随机输入上——六重证伪全部作用在
+轨迹形成**之后**的信息交换上，不覆盖它。若显效，论文自动成形：warped noise +
+时序反转为方法，证伪链降为动机章节，bear→lion 成为主图。
+
+### 第一部分（先做）：新理论文档 `docs/warped_noise_theory.md`
+
+独立新文件（不并入 mv_flowedit_theory.md），必须包含：
+
+1. **问题设定**：当前 CRN 共享噪声（九视角同一张 ε 张量）在几何上不一致——
+   同一 3D 表面点在不同视角投影到不同像素，收到的是无关噪声。推导：为什么
+   这等价于"表面点级独立采样"，以及它如何允许各视角独立选择语义盆地
+   （连接 §3.3 coarse-to-fine：盆地由早期步骤的噪声结构主导）。
+2. **分布要求与构造**：warped noise 必须保持每视角边缘分布 N(0,I)。
+   naive bilinear warp 白噪声会引入相关性/方差损失——推导为什么，然后给出
+   保测度构造（HIWYN/integral noise warping 风格的面积积分重采样，引用
+   Chang et al. ICLR 2024 与 Go-with-the-Flow 一类工作）。
+3. **canonical 噪声域**：噪声定义在 canonical 域（参考视角或 VGGT 点云），
+   经 RoMa-gated warp（W3 已验证）warp 到各视角；未覆盖/去遮挡区域用
+   新独立噪声（并论证这不破坏边缘分布）。
+4. **latent 分辨率问题**：FLUX 噪声在 latent res（≈92×124，16ch）注入；
+   eval-res 像素 warp 如何正确下采样到 latent res（flow 缩放 + 面积聚合），
+   误差预算引用 W1 的 6–10px（≈0.6–0.9 latent px）分析。
+5. **与 FlowEdit 的结合**：每 active step、每 MC 样本 j：在 canonical 域抽
+   ε_canon，warp 到各视角替代当前共享 ε。与 early-consensus 正交叠加。
+6. **假设与可证伪预测**：若盆地承诺由早期噪声结构主导，预测顽固视角的
+   盆地选择与正面视角相关化 → Lion-count ↑、DINO-Inst ↑；若不动，
+   证明盆地由确定性条件分量主导（第七块证伪，同样有价值）。
+
+### 第二部分：实现与探针运行
+
+1. 新 `mvflow/noise.py`：canonical 噪声域 + 保高斯 warp。单测：
+   (a) warped noise 每视角边缘统计 ≈ N(0,1)（均值/方差/正态性检验）；
+   (b) 覆盖区对应像素噪声相关性高、非覆盖区独立；
+   (c) 开关关闭时与现有共享噪声路径逐位一致。
+2. 配置 `MV_FLUX_canonical_n0_exp.yaml` = early-consensus + `--mv-warped-noise`，
+   其余零改动，seed 10，bear→lion 一次运行。
+3. 预注册判读（无调参轮）：
+   - Lion-count ≥ 7/9 或 DINO-Inst ≥ 0.845（+0.01）→ 显效，追加 seeds {20,30}
+     与一个有界变体（canonical 域：参考视角 vs 点云）确认后回 Conductor；
+   - 否则 → 第七块证伪：盆地承诺由确定性条件分量主导，噪声结构不是杠杆；
+     写 ledger 后停，回 Conductor 定夺（Video-DiT 先验 / analysis 文章 / 归档）。
+
+## 3j. G0 — Grid 联合漂移探针（2026-07-03，Conductor 定向；证伪格的第八个格子）
+
+### 动机
+
+N0 后机制定位：盆地承诺由**逐视角独立评估的 FLUX 漂移**主导；处方 = 联合漂移。
+七次证伪全部保持"漂移逐视角独立 + 外部交换"结构，从未改变漂移的评估域。
+FLUX 自身可提供联合漂移：**9 视角拼一张 3×3 grid，当单张图跑 FlowEdit**——
+单样本内全局 attention 使"九格同一实例"由 FLUX 图像先验直接执行
+（B3 Anchor K/V 是其极弱偏置版本：单向/2 block/β≤0.4，其失败不外推到此）。
+不需要 VGGT/共识/任何本项目机制，一次单图运行。
+
+### 设计
+
+1. **输入构造**：用 `mv_edits_bear.yaml` 的同 9 帧（顺序固定 view 0–8 按行排），
+   每视角下采样到 368×496，拼 3×3 grid = 1104×1488（≈1.6MP，FLUX 上限内）。
+   存 grid 源图供复现。
+2. **单图 FlowEdit**：标准 FLUX 单图路径（同 `FLUX_exp.yaml` 参数族：T=28、
+   n_max=24、src guidance 1.5 / tar 5.5），seed 10。prompt 预注册两个变体
+   （最多两个，无 prompt 调参轮）：
+   - P1：源 "a 3x3 grid of nine photographs of a stone bear statue …"（按
+     dataset 源 prompt 改写）→ 目标同构狮子版；
+   - P2（仅当 P1 退化，如模型把 grid 当单场景）：不提 grid，直接用原
+     源/目标 prompt。
+3. **评估**：切 9 crop → 双线性上采样到 736×992 → 测 CLIP-Dir / FG-Mode /
+   DINO-Inst / Lion-count（Ph/Edit-Ph 跳过：地板主导 + 分辨率错配）。
+   **尺度锚**：先对源 grid 的 9 个 crop 测 DINO-Inst，应 ≈ 全分辨率源图的
+   0.8876——不匹配则跨分辨率不可比，结果需注明。
+4. **预注册判读**（写 ledger 后停，无调参轮）：
+   - **显效**：Lion ≥ 8/9 且 DINO-Inst ≥ 0.845 且目检同一实例 → 联合漂移
+     假设验证，研究弧线重开：两段式方法（grid 定身份 + 逐视角全分辨率
+     refinement，复用 RoMa/early-consensus 资产），追加 seeds {20,30} 确认；
+   - **部分显效**：DINO-Inst ≥ 0.845 但 Lion 7/9，或反之 → 记录，回 Conductor；
+   - **无效** → 第八格证伪：单样本联合 attention 在此分辨率下也不够，
+     "必须 video/多视角先验"成为穷举结论，analysis 文章更硬。
+
+## 3k. G1 — Grid 布局锁定：RePaint gutter 冻结（2026-07-03，Conductor 定向）
+
+### 背景
+
+G0 验证联合漂移假设（seed 10：9/9 同一实例，DINO 0.8607，全项目首次），但
+P1 布局 seed 脆弱（seeds 20/30 重排 3×3→4×4），且 Conductor 目检发现重排 seed
+还伴随**格内背景漂移**（源背景被替换成溪流场景——源保持在 grid 尺度失效）。
+G1 用硬结构约束锁布局，并观测背景漂移是否随之消失。
+
+### 设计
+
+1. **带 gutter 的源 grid**：9 帧同 G0（368×496，行序），格间插 16px 白色
+   gutter，画布 ≈1136×1520。存盘供复现。
+2. **RePaint gutter 冻结**（复用 B5 的 `_apply_repaint`，机器已测）：
+   mask = gutter 格架（含外边框），condition = 源 grid 本身——整条轨迹
+   gutter 像素钉死在源值，重排在结构上不可能。
+3. prompt = G0 P1 + "…separated by thin white borders"。其余参数同 G0
+   （T=28、n_max=24、guidance 1.5/5.5）。
+4. seeds {10, 20, 30} 三次运行（20/30 是 G0 的失败 seed，是主要考点）。
+
+### 预注册判读（写 ledger 后停，无调参轮）
+
+- **布局**：3/3 seed 保持 3×3（gutter 完整性检测 + 目检）——这是 G1 的
+  主判据；
+- **质量**：每 seed Lion ≥ 8/9；seed 10 DINO-Inst ≥ 0.845（同 G0 尺度锚
+  协议）；
+- **背景**：目检 + 记录格内背景是否保留源内容（seed 20/30 重点）；
+  若布局锁住但背景仍漂移，如实记录为独立问题（候选旋钮 n_max/guidance，
+  本轮不动）。
+- 全过 → 两段式方法的 Stage 1（身份 grid）成立，下一步 G2（逐视角全
+  分辨率 refinement）规格由 Conductor 出；
+- 布局仍破 → gutter 冻结不足，回 Conductor（候选：更宽 gutter / 降
+  guidance / 降 n_max，均为设计决策）。
+
 ## 5. 交付物清单
 
 - [ ] `mvflow/canonical.py` + 追加测试（全套测试通过，含原 38 项）

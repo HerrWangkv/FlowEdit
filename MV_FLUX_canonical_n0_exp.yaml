@@ -1,0 +1,39 @@
+- exp_name: "Canonical_N0_WarpedNoise_MV_FlowEdit_FLUX"
+  dataset_yaml: mv_edits_bear.yaml
+  model_type: "FLUX"
+  sampler_type: "FlowEditFLUX"
+  T_steps: 28
+  n_avg: 1
+  src_guidance_scale: 1.5
+  tar_guidance_scale: 5.5
+  n_min: 0
+  n_max: 24
+  seed: 10
+  mv_enabled: true
+  mv_edges: all
+  mv_view_batch_size: 1
+  mv_vggt_image_size: 518
+  mv_cycle_threshold: 2.0
+  mv_depth_relative_tolerance: 0.08
+  mv_semantic_coupling: none
+  # N0 (plan §3i): frozen early-consensus with the SINGLE change of geometry-consistent
+  # warped noise (`mv_warped_noise`) replacing the shared CRN noise. The canonical noise
+  # domain is the point-cloud (all-pairs union of correspondence tracks, §3.2); each
+  # canonical track shares one standard-normal draw across views, giving cross-view
+  # correlated / per-view-white noise. Everything else (schedule, escape, consensus,
+  # eps/LP, seed) is identical to early-consensus — single-variable, as W2.
+  mv_warped_noise: true
+  mv_canonical:
+    enabled: true
+    charts: auto
+    max_charts: 4
+    min_coverage: 0.85
+    min_link: 0.05
+    alpha_schedule: [0.0, 0.4, 0.8, 0.6, 0.2, 0.0]
+    radius_schedule: [0.25]
+    eps: 1.0e-2
+    pcg_iters: 100
+    pcg_tol: 1.0e-5
+    geometry_refresh_at: [0.15]
+    refresh_confidence_drop: 0.3
+    refresh_coverage_ratio: 0.8

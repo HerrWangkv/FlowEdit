@@ -422,11 +422,14 @@ def FlowEditFLUX(pipe,
     if x_src_packed.shape[0] > 1:
         src_prompt_embeds = src_prompt_embeds.expand(x_src_packed.shape[0], -1, -1)
         src_pooled_prompt_embeds = src_pooled_prompt_embeds.expand(x_src_packed.shape[0], -1)
+        if src_text_ids.shape[0] == 1:
+            src_text_ids = src_text_ids.expand(x_src_packed.shape[0], -1, -1)
         # A single shared target prompt expands to all views (old behavior, bit-identical);
         # a per-view list is already stacked and must match the view count.
         if tar_prompt_embeds.shape[0] == 1:
             tar_prompt_embeds = tar_prompt_embeds.expand(x_src_packed.shape[0], -1, -1)
             tar_pooled_prompt_embeds = tar_pooled_prompt_embeds.expand(x_src_packed.shape[0], -1)
+            tar_text_ids = tar_text_ids.expand(x_src_packed.shape[0], -1, -1)
         elif tar_prompt_embeds.shape[0] != x_src_packed.shape[0]:
             raise ValueError(
                 f"per-view target prompts ({tar_prompt_embeds.shape[0]}) must match "
@@ -507,7 +510,7 @@ def FlowEditFLUX(pipe,
                         prompt_embeds=src_prompt_embeds[start:stop],
                         pooled_prompt_embeds=src_pooled_prompt_embeds[start:stop],
                         guidance=None if src_guidance is None else src_guidance[start:stop],
-                        text_ids=src_text_ids,
+                        text_ids=src_text_ids[start:stop] if src_text_ids.ndim == 3 else src_text_ids,
                         latent_image_ids=(
                             latent_src_image_ids[start:stop]
                             if latent_src_image_ids.ndim == 3
@@ -556,7 +559,7 @@ def FlowEditFLUX(pipe,
                                 if tar_guidance_step is None
                                 else tar_guidance_step[start:stop]
                             ),
-                            text_ids=tar_text_ids,
+                            text_ids=tar_text_ids[start:stop] if tar_text_ids.ndim == 3 else tar_text_ids,
                             latent_image_ids=(
                                 latent_tar_image_ids[start:stop]
                                 if latent_tar_image_ids.ndim == 3
@@ -701,7 +704,7 @@ def FlowEditFLUX(pipe,
                     prompt_embeds=tar_prompt_embeds[start:stop],
                     pooled_prompt_embeds=tar_pooled_prompt_embeds[start:stop],
                     guidance=None if tar_guidance is None else tar_guidance[start:stop],
-                    text_ids=tar_text_ids,
+                    text_ids=tar_text_ids[start:stop] if tar_text_ids.ndim == 3 else tar_text_ids,
                     latent_image_ids=(
                         latent_tar_image_ids[start:stop]
                         if latent_tar_image_ids.ndim == 3

@@ -1,0 +1,23 @@
+
+==========
+== CUDA ==
+==========
+
+CUDA Version 12.1.1
+
+Container image Copyright (c) 2016-2023, NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+
+This container image and its contents are governed by the NVIDIA Deep Learning Container License.
+By pulling and using the container, you accept the terms and conditions of this license:
+https://developer.nvidia.com/ngc/nvidia-deep-learning-container-license
+
+A copy of this license is made available in this container at /NGC-DL-CONTAINER-LICENSE for your convenience.
+
+Downloading: "https://github.com/Parskatt/storage/releases/download/roma/roma_outdoor.pth" to /root/.cache/torch/hub/checkpoints/roma_outdoor.pth
+  0%|          | 0.00/425M [00:00<?, ?B/s]  7%|▋         | 30.1M/425M [00:00<00:02, 170MB/s] 11%|█         | 46.4M/425M [00:00<00:04, 90.5MB/s] 19%|█▉        | 80.1M/425M [00:00<00:02, 156MB/s]  25%|██▌       | 107M/425M [00:00<00:01, 188MB/s]  33%|███▎      | 140M/425M [00:00<00:01, 232MB/s] 41%|████      | 174M/425M [00:00<00:00, 267MB/s] 49%|████▉     | 208M/425M [00:00<00:00, 290MB/s] 56%|█████▌    | 238M/425M [00:01<00:00, 283MB/s] 63%|██████▎   | 267M/425M [00:01<00:00, 271MB/s] 72%|███████▏  | 306M/425M [00:01<00:00, 308MB/s] 80%|███████▉  | 340M/425M [00:01<00:00, 321MB/s] 87%|████████▋ | 372M/425M [00:01<00:00, 270MB/s] 96%|█████████▌| 409M/425M [00:01<00:00, 299MB/s]100%|██████████| 425M/425M [00:01<00:00, 253MB/s]
+Downloading: "https://dl.fbaipublicfiles.com/dinov2/dinov2_vitl14/dinov2_vitl14_pretrain.pth" to /root/.cache/torch/hub/checkpoints/dinov2_vitl14_pretrain.pth
+  0%|          | 0.00/1.13G [00:00<?, ?B/s]  3%|▎         | 34.6M/1.13G [00:00<00:03, 362MB/s]  7%|▋         | 80.1M/1.13G [00:00<00:02, 429MB/s] 10%|█         | 121M/1.13G [00:00<00:02, 417MB/s]  14%|█▍        | 161M/1.13G [00:00<00:02, 400MB/s] 17%|█▋        | 199M/1.13G [00:00<00:02, 393MB/s] 21%|██        | 239M/1.13G [00:00<00:02, 399MB/s] 24%|██▍       | 280M/1.13G [00:00<00:02, 411MB/s] 28%|██▊       | 320M/1.13G [00:00<00:02, 404MB/s] 31%|███       | 361M/1.13G [00:00<00:02, 412MB/s] 34%|███▍      | 400M/1.13G [00:01<00:01, 400MB/s] 38%|███▊      | 438M/1.13G [00:01<00:01, 392MB/s] 41%|████      | 476M/1.13G [00:01<00:01, 382MB/s] 44%|████▍     | 514M/1.13G [00:01<00:01, 387MB/s] 48%|████▊     | 554M/1.13G [00:01<00:01, 395MB/s] 52%|█████▏    | 600M/1.13G [00:01<00:01, 420MB/s] 55%|█████▌    | 640M/1.13G [00:01<00:01, 420MB/s] 59%|█████▊    | 681M/1.13G [00:01<00:01, 424MB/s] 62%|██████▏   | 722M/1.13G [00:01<00:01, 407MB/s] 67%|██████▋   | 774M/1.13G [00:01<00:00, 446MB/s] 71%|███████   | 825M/1.13G [00:02<00:00, 472MB/s] 75%|███████▍  | 871M/1.13G [00:02<00:00, 475MB/s] 79%|███████▉  | 923M/1.13G [00:02<00:00, 496MB/s] 84%|████████▎ | 970M/1.13G [00:02<00:00, 483MB/s] 88%|████████▊ | 0.99G/1.13G [00:02<00:00, 467MB/s] 91%|█████████▏| 1.04G/1.13G [00:02<00:00, 460MB/s] 95%|█████████▌| 1.08G/1.13G [00:02<00:00, 457MB/s] 99%|█████████▉| 1.12G/1.13G [00:02<00:00, 447MB/s]100%|██████████| 1.13G/1.13G [00:02<00:00, 429MB/s]
+2026-07-06 13:17:55.152 | INFO     | romatch.models.model_zoo.roma_models:roma_model:61 - Using coarse resolution (560, 560), and upsample res (864, 864)
+saved roma_4_3.pt  certainty median=0.018 frac>0.5=0.338 flow_absmed=96.28px
+saved roma_3_4.pt  certainty median=0.129 frac>0.5=0.407 flow_absmed=93.19px
+Done

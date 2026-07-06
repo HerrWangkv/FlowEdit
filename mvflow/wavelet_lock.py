@@ -34,26 +34,50 @@ def _load_ppd():
     return wn
 
 
-def build_wavelet_phase_lock(cutoff: float = 0.5, J: int = 4,
-                             biort: str = "near_sym_b", qshift: str = "qshift_b"):
+def build_wavelet_phase_lock(cutoff: float | str = 0.5, J: int = 4,
+                             biort: str = "near_sym_b", qshift: str = "qshift_b",
+                             mask: torch.Tensor | None = None):
     """Return ``lock(appearance, structure, progress) -> fused`` (spatial NCHW tensors).
 
     ``cutoff`` is Nyquist-normalized: subbands with frequency BELOW it take the structure's
     phase (locked); above it stay with the appearance (free). Larger cutoff = lock more.
+    Supports a comma-separated schedule (e.g. "0.03125,0.03125,0.125,0.25") to linearly
+    interpolate cutoff frequency based on integration progress [0, 1].
     """
     wn = _load_ppd()
 
     def lock(appearance: torch.Tensor, structure: torch.Tensor,
              velocity: torch.Tensor, progress: float) -> torch.Tensor:
         device = appearance.device
+        N, _, H, W = appearance.shape
+        if mask is not None:
+            with torch.no_grad():
+                mask_resized = torch.nn.functional.interpolate(mask.float(), size=(H, W), mode="nearest").to(device)
+                fused = mask_resized * appearance + (1.0 - mask_resized) * structure
+            return fused.to(appearance.dtype)
+
+        # Resolve current cutoff from schedule
+        current_cutoff = cutoff
+        if isinstance(cutoff, str):
+            import math
+            knots = [float(x) for x in cutoff.split(",")]
+            num_knots = len(knots)
+            if num_knots == 1:
+                current_cutoff = knots[0]
+            else:
+                idx = progress * (num_knots - 1)
+                idx_low = int(math.floor(idx))
+                idx_high = min(idx_low + 1, num_knots - 1)
+                alpha = idx - idx_low
+                current_cutoff = (1.0 - alpha) * knots[idx_low] + alpha * knots[idx_high]
+
         decomp, fuser = wn._get_cached_modules(J, biort, qshift, device)
         a = appearance.float()
         s = structure.float()
-        N, _, H, W = a.shape
         with torch.no_grad():
             LL_s, C_s = decomp(s)   # structure -> phase source ("img")
             LL_a, C_a = decomp(a)   # appearance -> magnitude source ("z")
-            freq_map = torch.full((N, 1, H, W), float(cutoff), device=device)
+            freq_map = torch.full((N, 1, H, W), float(current_cutoff), device=device)
             x_hat, _, _ = fuser(
                 LL_s, C_s, LL_a, C_a,
                 freq_map=freq_map, drop_ll=False, hf_only=False,
@@ -65,7 +89,7 @@ def build_wavelet_phase_lock(cutoff: float = 0.5, J: int = 4,
 
 
 def build_wavelet_gated_lock(J: int = 4, biort: str = "near_sym_b", qshift: str = "qshift_b",
-                             eps: float = 1e-6, lock_ll: bool = False):
+                             eps: float = 1e-6, lock_ll: bool = False, mask: torch.Tensor | None = None):
     """Data-driven per-subband/orientation phase-lock (plan §3o). No cutoff, no segmentation.
 
     For every DTCWT coefficient (scale x orientation x location) we decompose the editing
@@ -88,22 +112,38 @@ def build_wavelet_gated_lock(J: int = 4, biort: str = "near_sym_b", qshift: str 
     def lock(appearance: torch.Tensor, structure: torch.Tensor,
              velocity: torch.Tensor, progress: float) -> torch.Tensor:
         device = appearance.device
+        N, _, H, W = appearance.shape
+        if mask is not None:
+            with torch.no_grad():
+                mask_resized = torch.nn.functional.interpolate(mask.float(), size=(H, W), mode="nearest").to(device)
+                fused = mask_resized * appearance + (1.0 - mask_resized) * structure
+            return fused.to(appearance.dtype)
+
         decomp, fuser = wn._get_cached_modules(J, biort, qshift, device)
         a = appearance.float()
         s = structure.float()
         v = velocity.float()
-        N, _, H, W = a.shape
         with torch.no_grad():
             LL_s, C_s = decomp(s)
             LL_a, C_a = decomp(a)
             _, C_v = decomp(v)
             LL_mix = wn.ll_fusion_fftshift_global_phase(LL_s, LL_a) if lock_ll else LL_a
+            
+            if mask is not None and lock_ll:
+                H_ll, W_ll = LL_a.shape[-2:]
+                mask_ll = torch.nn.functional.interpolate(mask.float(), size=(H_ll, W_ll), mode="bilinear").to(device)
+                LL_mix = mask_ll * LL_a + (1.0 - mask_ll) * LL_mix
 
             C_mix = []
             gate_by_level = []
             for l in range(len(C_s)):
                 C_mix_l = []
                 gate_o = []
+                if mask is not None:
+                    H_l, W_l = C_s[l][0].shape[-3:-1]
+                    mask_l = torch.nn.functional.interpolate(mask.float(), size=(H_l, W_l), mode="bilinear").to(device)
+                else:
+                    mask_l = None
                 for o in range(6):
                     Zc, Ec, Vc = C_s[l][o], C_a[l][o], C_v[l][o]
                     zr, zi = Zc[..., 0], Zc[..., 1]
@@ -117,6 +157,8 @@ def build_wavelet_gated_lock(J: int = 4, biort: str = "near_sym_b", qshift: str 
                     scale = zmag.mean(dim=(-2, -1), keepdim=True)
                     sig = zmag / (zmag + scale + eps)     # structure significance in [0,1]
                     w = (sig * tau).clamp(0.0, 1.0)       # (N,C,H,W) lock weight
+                    if mask_l is not None:
+                        w = w * (1.0 - mask_l)
                     # Circular phase interpolation in the COMPLEX domain (linear angle interp
                     # wraps around and produces mesh artifacts): mix unit phasors of source
                     # (locked) and edit (free), renormalize; magnitude always from the edit.

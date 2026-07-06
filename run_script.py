@@ -41,7 +41,7 @@ def parse_args():
     parser.add_argument("--velocity-highpass-radius", type=float, default=None, help="Nyquist-normalized cutoff; editing-velocity freqs <= radius are zeroed")
     parser.add_argument("--velocity-phase-lock", action="store_true", default=None, help="plan §3m: parameter-free geometry lock — project editing velocity onto the latent-aligned (appearance) subspace, dropping the quadrature (structure-translating) component")
     parser.add_argument("--wavelet-phase-lock", action="store_true", default=None, help="plan §3n: DTCWPT phase-lock — freeze edit-state coarse structure phase to the source per local oriented subband (locks per-cell pose + grid layout)")
-    parser.add_argument("--wavelet-cutoff", type=float, default=None, help="Nyquist-normalized DTCWPT cutoff; subbands below take source phase (locked), above stay free")
+    parser.add_argument("--wavelet-cutoff", default=None, help="Nyquist-normalized DTCWPT cutoff; subbands below take source phase (locked), above stay free (supports comma-separated schedules)")
     parser.add_argument("--mv-canonical-state", action="store_true", help="enable canonical state-space consensus")
     parser.add_argument("--mv-canonical-view", default=None, help="canonical view index or 'auto'")
     parser.add_argument("--mv-canonical-alpha-schedule", default=None, help="comma-separated canonical alpha knots")
@@ -62,6 +62,7 @@ def parse_args():
     parser.add_argument("--seed", type=int, default=None, help="override the seed in every experiment (for seed-robustness sweeps; leaves the yaml untouched)")
     parser.add_argument("--exp-name-suffix", type=str, default=None, help="append this to every experiment's exp_name so overridden runs land in distinct output dirs")
     parser.add_argument("--mv-warped-noise", action="store_true", default=None, help="N0 (plan §3i): geometry-consistent warped noise (canonical tracks) replacing shared CRN noise")
+    parser.add_argument("--wavelet-semantic-mask", type=str, default=None, help="CLIPSeg semantic prompt to generate a foreground mask that locally relaxes wavelet phase lock (e.g. 'bear statue')")
     return parser.parse_args()
 
 
@@ -255,7 +256,7 @@ def build_velocity_phase_lock(exp, args):
     return lock
 
 
-def build_wavelet_state_lock(exp, args):
+def build_wavelet_state_lock(exp, args, mask=None):
     """DTCWPT phase-lock (plan §3n). Freezes the edit state's coarse structure phase to the
     source per local oriented subband (locks per-cell pose + grid layout), magnitude free,
     finest octave free. Localized + directional -> can separate the per-cell flip that global
@@ -272,12 +273,18 @@ def build_wavelet_state_lock(exp, args):
         from mvflow.wavelet_lock import build_wavelet_gated_lock
         print(f"Wavelet gated phase-lock: data-driven per-subband/orientation gate "
               f"(source |Z| significance x velocity tangential fraction), J={J}")
-        return build_wavelet_gated_lock(J=J, lock_ll=bool(cfg.get("lock_ll", False)))
-    cutoff = float(args.wavelet_cutoff if getattr(args, "wavelet_cutoff", None) is not None
-                   else cfg.get("cutoff", 0.5))
+        return build_wavelet_gated_lock(J=J, lock_ll=bool(cfg.get("lock_ll", False)), mask=mask)
+    cutoff_val = args.wavelet_cutoff if getattr(args, "wavelet_cutoff", None) is not None else cfg.get("cutoff", 0.5)
+    if isinstance(cutoff_val, str) and "," in cutoff_val:
+        cutoff = cutoff_val
+    else:
+        cutoff = float(cutoff_val)
     from mvflow.wavelet_lock import build_wavelet_phase_lock
-    print(f"Wavelet phase-lock: DTCWPT freeze coarse structure phase to source (cutoff={cutoff}, J={J})")
-    return build_wavelet_phase_lock(cutoff=cutoff, J=J)
+    if mask is not None:
+        print(f"Wavelet phase-lock: DTCWPT freeze coarse structure phase to source with MASK relaxation (cutoff={cutoff}, J={J})")
+    else:
+        print(f"Wavelet phase-lock: DTCWPT freeze coarse structure phase to source (cutoff={cutoff}, J={J})")
+    return build_wavelet_phase_lock(cutoff=cutoff, J=J, mask=mask)
 
 
 def build_mv_projector(geometry, source_latents, exp, args):
@@ -1008,7 +1015,7 @@ def main():
         for data in dataset:
             image_paths, images = load_images(data)
             mv_enabled = len(images) > 1 and (args.mv or exp.get("mv_enabled", False))
-            view_batch_size = int(exp.get("mv_view_batch_size", 1)) if mv_enabled else len(images)
+            view_batch_size = int(exp.get("mv_view_batch_size", 1)) if mv_enabled else int(exp.get("view_batch_size", 1))
             source_latents = encode_images(pipe, images, device, view_batch_size).to(device)
             if len(images) > 1 and not mv_enabled:
                 print("input_imgs supplied with MV disabled; views will be edited independently")
@@ -1062,7 +1069,83 @@ def main():
             # plan §3m: parameter-free geometry lock (velphase-derived phase projection).
             velocity_phase_lock = build_velocity_phase_lock(exp, args)
             # plan §3n: DTCWPT phase-lock state filter.
-            wavelet_state_lock = build_wavelet_state_lock(exp, args)
+            wavelet_mask = None
+            if getattr(args, "wavelet_semantic_mask", None) is not None:
+                print(f"Generating semantic mask for wavelet lock relaxation using CLIPSeg with prompt: '{args.wavelet_semantic_mask}'")
+                from transformers import CLIPSegProcessor, CLIPSegForImageSegmentation
+                seg_model = CLIPSegForImageSegmentation.from_pretrained("CIDAS/clipseg-rd64-refined").to(device).eval()
+                seg_proc = CLIPSegProcessor.from_pretrained("CIDAS/clipseg-rd64-refined")
+                
+                def largest_cc(mask):
+                    V, _, H, W = mask.shape
+                    out = torch.zeros_like(mask)
+                    idx = (torch.arange(H * W, device=mask.device, dtype=torch.float32).reshape(1, 1, H, W) + 1)
+                    for v in range(V):
+                        m = (mask[v:v + 1] > 0.5).float()
+                        if m.sum() == 0:
+                            continue
+                        lab = idx * m
+                        for _ in range(H + W):
+                            new = torch.nn.functional.max_pool2d(lab, 3, stride=1, padding=1) * m
+                            if torch.equal(new, lab):
+                                break
+                            lab = new
+                        vals, counts = lab[m > 0].unique(return_counts=True)
+                        top = vals[counts.argmax()]
+                        out[v:v + 1] = (lab == top).float()
+                    return out
+
+                def dilate(mask, k=15):
+                    if k <= 1:
+                        return mask
+                    return torch.nn.functional.max_pool2d(mask, k, stride=1, padding=k // 2)
+                
+                seg_masks = []
+                if len(images) == 1:
+                    grid_img = images[0]
+                    rows, cols = 3, 3
+                    cell_h = grid_img.height // rows
+                    cell_w = grid_img.width // cols
+                    
+                    sub_masks = []
+                    for r in range(rows):
+                        for c in range(cols):
+                            left = c * cell_w
+                            top = r * cell_h
+                            right = left + cell_w
+                            bottom = top + cell_h
+                            cell_img = grid_img.crop((left, top, right, bottom))
+                            
+                            inp = seg_proc(text=[args.wavelet_semantic_mask], images=[cell_img], return_tensors="pt").to(device)
+                            with torch.no_grad():
+                                out = seg_model(**inp).logits
+                            prob = torch.sigmoid(out.reshape(1, 1, *out.shape[-2:]).float())
+                            binary = (prob >= 0.4).float()
+                            binary = largest_cc(binary)
+                            binary = torch.nn.functional.interpolate(binary, size=(cell_h, cell_w), mode="nearest")
+                            binary = dilate(binary, 15)
+                            sub_masks.append(binary[0, 0].cpu().numpy())
+                            
+                    large_mask_np = np.zeros((grid_img.height, grid_img.width), dtype=np.float32)
+                    for i in range(rows * cols):
+                        r, c = i // cols, i % cols
+                        large_mask_np[r*cell_h:(r+1)*cell_h, c*cell_w:(c+1)*cell_w] = sub_masks[i]
+                    
+                    wavelet_mask = torch.from_numpy(large_mask_np).unsqueeze(0).unsqueeze(0).to(device)
+                else:
+                    for img in images:
+                        inp = seg_proc(text=[args.wavelet_semantic_mask], images=[img], return_tensors="pt").to(device)
+                        with torch.no_grad():
+                            out = seg_model(**inp).logits
+                        prob = torch.sigmoid(out.reshape(1, 1, *out.shape[-2:]).float())
+                        binary = (prob >= 0.4).float()
+                        binary = largest_cc(binary)
+                        binary = torch.nn.functional.interpolate(binary, size=(img.height, img.width), mode="nearest")
+                        binary = dilate(binary, 15)
+                        seg_masks.append(binary)
+                    wavelet_mask = torch.cat(seg_masks, dim=0).to(device)
+                
+            wavelet_state_lock = build_wavelet_state_lock(exp, args, mask=wavelet_mask)
 
             # G1 (plan §3k): gutter-freeze repaint for the single-image grid path.
             gutter_repaint = build_gutter_repaint(exp, source_latents, pipe)

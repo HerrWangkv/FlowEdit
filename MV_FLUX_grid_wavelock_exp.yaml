@@ -18,4 +18,4 @@
   wavelet_phase_lock:
     enabled: true
     cutoff: 0.5
-    J: 4
+    J: 5
